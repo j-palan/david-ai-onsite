@@ -233,6 +233,10 @@ export function useExplorer() {
     setCollectionId(collection.id);
     setPicked(collection.clipIds);
   };
+  const openDataset = (source: string) => {
+    reset();
+    setFilters({ source });
+  };
   const saveCollection = (collection: Collection) => {
     setCollections((previous) => [...previous.filter((c) => c.id !== collection.id), collection]);
     setCollectionId(collection.id);
@@ -278,6 +282,7 @@ export function useExplorer() {
     allPicked,
     selectResults,
     openCollection,
+    openDataset,
     saveCollection,
     findSimilar,
   };

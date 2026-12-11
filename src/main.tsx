@@ -44,6 +44,17 @@ function App() {
   const searchRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const corpus = useMemo(() => summarize(data.catalog), [data.catalog]);
+  const scopeSummary = useMemo(
+    () =>
+      summarize(
+        data.catalog.filter((clip) =>
+          data.activeCollection
+            ? data.activeCollection.clipIds.includes(clip.id)
+            : !data.filters.source || clip.source === data.filters.source,
+        ),
+      ),
+    [data.catalog, data.activeCollection, data.filters.source],
+  );
   const rows = useMemo(
     () =>
       sort === 'default'
@@ -54,11 +65,10 @@ function App() {
     [data.results, sort],
   );
   const playingId = playing ? selected?.id || null : null;
-  const title = data.similar
-    ? 'Similar clips'
-    : data.query
-      ? 'Search results'
-      : data.activeCollection?.name || 'All clips';
+  const title =
+    data.activeCollection?.name ||
+    data.filters.source ||
+    (data.similar ? 'Similar clips' : data.query ? 'Search results' : 'All clips');
   const modalOpen = !!(inspected || collectionDialog || exporting || advanced || about);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -112,7 +122,8 @@ function App() {
       <aside className="sidebar" aria-label="Dataset navigation">
         <div className="sidebar-scroll">
           <button
-            className={`nav-item ${!data.activeCollection ? 'active' : ''}`}
+            className={`nav-item ${!data.activeCollection && !data.filters.source ? 'active' : ''}`}
+            aria-current={!data.activeCollection && !data.filters.source ? 'page' : undefined}
             onClick={data.reset}
           >
             <Library size={17} />
@@ -124,6 +135,7 @@ function App() {
             {data.collections.map((collection) => (
               <button
                 className={`nav-item ${collection.id === data.activeCollection?.id ? 'active' : ''}`}
+                aria-current={collection.id === data.activeCollection?.id ? 'page' : undefined}
                 key={collection.id}
                 aria-label={`Open collection ${collection.name}`}
                 title={collection.name}
@@ -142,14 +154,12 @@ function App() {
             <h2 className="nav-label">Datasets</h2>
             {['LibriSpeech', 'ESC-50', 'RAVDESS'].map((source) => (
               <button
-                className={`nav-item source-nav ${data.filters.source === source ? 'source-active' : ''}`}
-                key={source}
-                onClick={() =>
-                  data.setFilters({
-                    ...data.filters,
-                    source: data.filters.source === source ? null : source,
-                  })
+                className={`nav-item source-nav ${!data.activeCollection && data.filters.source === source ? 'active' : ''}`}
+                aria-current={
+                  !data.activeCollection && data.filters.source === source ? 'page' : undefined
                 }
+                key={source}
+                onClick={() => data.openDataset(source)}
               >
                 <span
                   className={`source-dot source-${source.toLowerCase().replace('-', '')}`}
@@ -176,25 +186,18 @@ function App() {
             <div className="breadcrumb">
               Library
               <ChevronRight size={12} />
-              {data.activeCollection ? 'Collection' : 'Explore'}
+              {data.activeCollection ? 'Collection' : data.filters.source ? 'Dataset' : 'Explore'}
             </div>
             <h1>{title}</h1>
             <p className="corpus-summary">
               {data.activeCollection
                 ? `${data.activeCollection.clipIds.length} saved clips`
-                : `${corpus.count} clips`}
+                : `${scopeSummary.count} clips`}
               <span>·</span>
+              {time(scopeSummary.duration)} of audio<span>·</span>
               {data.activeCollection
-                ? time(
-                    summarize(
-                      data.catalog.filter((clip) =>
-                        data.activeCollection?.clipIds.includes(clip.id),
-                      ),
-                    ).duration,
-                  )
-                : time(corpus.duration)}{' '}
-              of audio<span>·</span>
-              {data.activeCollection ? 'Browser-local collection' : `${corpus.speakers} speakers`}
+                ? 'Browser-local collection'
+                : `${scopeSummary.speakers} speakers`}
             </p>
           </div>
           {data.activeCollection && (
