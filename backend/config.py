@@ -6,8 +6,8 @@ DATA = Path(os.environ.get("RESONANCE_DATA", ROOT / "data"))
 os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 TEXT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-TEXT_REVISION = "c9745ed1d9f207416be6d2e6f8de32d1f16199bf"
+TEXT_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 AUDIO_MODEL = "laion/clap-htsat-unfused"
-# Resolved revisions are recorded alongside each index build.
+AUDIO_REVISION = "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a"
 COLLECTION = "clips"
 PREPROCESS_VERSION = "mono-48k-v1"
