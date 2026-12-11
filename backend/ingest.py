@@ -50,7 +50,13 @@ def main():
         print(f"[{index + 1}/{len(clips)}] {clip['id']}", flush=True)
     (DATA / "index.json").write_text(
         json.dumps(
-            {"count": len(clips), "revisions": revisions, "preprocessing": PREPROCESS_VERSION}, indent=2
+            {
+                "count": len(clips),
+                "revisions": revisions,
+                "preprocessing": PREPROCESS_VERSION,
+                "manifest_sha256": hashlib.sha256((DATA / "manifest.json").read_bytes()).hexdigest(),
+            },
+            indent=2,
         )
     )
     client.close()

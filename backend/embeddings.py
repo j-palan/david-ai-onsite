@@ -36,11 +36,14 @@ class Encoders:
         if sr != 48000:
             divisor = math.gcd(sr, 48000)
             audio = resample_poly(audio, 48000 // divisor, sr // divisor).astype(np.float32)
-        if len(audio) > 480000:
-            raise ValueError("Corpus clips must be at most 10 seconds; segment longer files first")
+        vectors, weights = [], []
         with torch.inference_mode():
-            inputs = self.processor(audio=[audio], sampling_rate=48000, return_tensors="pt")
-            vector = self.clap.get_audio_features(**inputs)
+            for start in range(0, len(audio), 480000):
+                window = audio[start : start + 480000]
+                inputs = self.processor(audio=[window], sampling_rate=48000, return_tensors="pt")
+                vectors.append(self.clap.get_audio_features(**inputs))
+                weights.append(len(window) / len(audio))
+        vector = sum(value * weight for value, weight in zip(vectors, weights, strict=True))
         return self.normalize(vector)
 
     @staticmethod
