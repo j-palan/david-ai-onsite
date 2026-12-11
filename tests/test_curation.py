@@ -111,33 +111,33 @@ def test_duration_validation_and_unknown_emotion(corpus):
     assert summarize(clips)["duration"] == 15
 
 
-def test_exact_length_resampled_export_preserves_provenance(corpus):
+def test_full_length_resampled_export_preserves_provenance(corpus):
     clips, directory = corpus
-    options = ExportRequest(clip_ids=["long"], format="zip", sample_rate=16000, mono=True, duration=10)
+    options = ExportRequest(clip_ids=["long"], format="zip", sample_rate=16000, mono=True)
     row, content = prepare(clips[0], options, directory)
     audio, rate = sf.read(io.BytesIO(content))
-    assert rate == 16000 and audio.shape == (160000,)
-    assert row["duration"] == 10 and row["channels"] == 1
+    assert rate == 16000 and audio.shape == (192000,)
+    assert row["duration"] == 12 and row["channels"] == 1
     assert row["source_duration"] == 12 and row["source_sample_rate"] == 48000
     assert row["source_channels"] == 2 and row["source_content_hash"] == clips[0]["content_hash"]
-    assert row["transcript"] is None and row["source_transcript"] == clips[0]["transcript"]
-    assert row["segment_start"] == 0 and row["segment_end"] == 10
+    assert row["transcript"] == clips[0]["transcript"]
+    assert row["segment_start"] == 0 and row["segment_end"] == 12
     assert row["content_hash"] == hashlib.sha256(content).hexdigest()
     assert row["emotion"] == "angry" and row["annotation_scope"] == "source_recording"
-    with pytest.raises(ValueError, match="shorter"):
-        prepare(clips[1], options, directory)
 
 
-def test_zip_and_manifest_exports_are_portable_and_group_splits(corpus):
+def test_zip_and_manifest_exports_preserve_originals_and_source_splits(corpus):
     client = TestClient(app)
     response = client.post(
         "/api/exports",
-        json={"clip_ids": ["long", "short"], "format": "zip", "assign_splits": True, "name": "my dataset"},
+        json={"clip_ids": ["long", "short"], "format": "zip", "name": "my dataset"},
     )
     assert response.status_code == 200
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         rows = [json.loads(line) for line in archive.read("manifest.jsonl").decode().splitlines()]
-        assert rows[0]["split"] == rows[1]["split"]
+        assert all("split" not in row for row in rows)
+        assert all(row["source_split"] == "unsplit" for row in rows)
+        assert rows[0]["transcript"] == corpus[0][0]["transcript"]
         assert "selection.json" in archive.namelist()
         for row in rows:
             assert hashlib.sha256(archive.read(row["audio_path"])).hexdigest() == row["content_hash"]
@@ -164,3 +164,10 @@ def test_browse_and_search_share_filter_validation(corpus):
         client.post("/api/search", json={"query": "test", "min_duration": 12, "max_duration": 3}).status_code
         == 422
     )
+
+
+def test_removed_export_options_are_rejected(corpus):
+    client = TestClient(app)
+    for removed in [{"duration": 10}, {"assign_splits": True}, {"seed": "test"}]:
+        response = client.post("/api/exports", json={"clip_ids": ["long"], "format": "zip", **removed})
+        assert response.status_code == 422

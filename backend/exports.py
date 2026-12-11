@@ -15,7 +15,7 @@ from typing import Literal
 import soundfile as sf
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from scipy.signal import resample_poly
 from starlette.background import BackgroundTask
 
@@ -34,14 +34,12 @@ class Snapshot(BaseModel):
 
 
 class ExportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     clip_ids: list[str] = Field(min_length=1, max_length=2000)
     name: str = Field(default="dataset", min_length=1, max_length=80)
     format: Literal["jsonl", "csv", "zip"] = "jsonl"
     sample_rate: Literal[16000, 44100, 48000] | None = None
     mono: bool = False
-    duration: float | None = Field(default=None, gt=0, le=60, allow_inf_nan=False)
-    assign_splits: bool = False
-    seed: str = Field(default="resonance-v1", max_length=100)
     snapshot: Snapshot = Field(default_factory=Snapshot)
 
     @field_validator("clip_ids")
@@ -53,14 +51,9 @@ class ExportRequest(BaseModel):
 
     @model_validator(mode="after")
     def transforms_require_audio(self):
-        if self.format != "zip" and (self.sample_rate or self.mono or self.duration):
+        if self.format != "zip" and (self.sample_rate or self.mono):
             raise ValueError("Audio transformations require a ZIP export")
         return self
-
-
-def grouped_split(group, seed):
-    bucket = int(hashlib.sha256(f"{seed}:{group}".encode()).hexdigest(), 16) % 100
-    return "train" if bucket < 80 else "validation" if bucket < 90 else "test"
 
 
 def prepare(clip, options, audio_dir):
@@ -79,11 +72,10 @@ def prepare(clip, options, audio_dir):
                 key: clip[key] for key in ["silence_ratio", "clipping_ratio", "quality_method"]
             },
             "annotation_scope": "source_recording",
-            "split": grouped_split(clip["split_group"], options.seed) if options.assign_splits else None,
         }
     )
     content = original_bytes
-    if options.duration or options.sample_rate or options.mono:
+    if options.sample_rate or options.mono:
         audio, sr = sf.read(io.BytesIO(original_bytes), dtype="float32", always_2d=True)
         if options.mono:
             audio = audio.mean(axis=1, keepdims=True)
@@ -91,13 +83,6 @@ def prepare(clip, options, audio_dir):
             divisor = math.gcd(sr, options.sample_rate)
             audio = resample_poly(audio, options.sample_rate // divisor, sr // divisor, axis=0)
             sr = options.sample_rate
-        if options.duration:
-            frames = round(options.duration * sr)
-            if len(audio) < frames:
-                raise ValueError(
-                    f"{clip['id']} is shorter than {options.duration}s; padding is not automatic"
-                )
-            audio = audio[:frames]
         buffer = io.BytesIO()
         sf.write(buffer, audio, sr, format="WAV", subtype="PCM_16")
         content = buffer.getvalue()
@@ -112,13 +97,6 @@ def prepare(clip, options, audio_dir):
                 "segment_end": row["segment_start"] + len(output) / sr,
             }
         )
-        if options.duration and len(output) / sr < clip["duration"] - 1 / sr:
-            row["source_transcript"] = row["transcript"]
-            row["transcript"] = None
-            row["transcript_source"] = None
-            row["transcript_alignment"] = (
-                "Full-source transcript retained; no time-aligned transcript for crop"
-            )
     row["audio_path"] = f"audio/{row['file']}"
     row["original_audio_url"] = f"/api/clips/{clip['id']}/audio"
     return row, content
@@ -130,11 +108,6 @@ def export(options: ExportRequest, request: Request):
     if missing:
         raise HTTPException(422, f"Unknown clip IDs: {', '.join(sorted(missing))}")
     clips = [request.app.state.clips[key] for key in options.clip_ids]
-    if options.duration and any(clip["duration"] < options.duration for clip in clips):
-        raise HTTPException(
-            422,
-            "Some selected clips are shorter than the requested duration. Filter by minimum duration first.",
-        )
     size = sum((DATA / "audio" / clip["file"]).stat().st_size for clip in clips)
     if size > 500 * 1024 * 1024:
         raise HTTPException(413, "Select less than 500 MB of source audio per export")
@@ -170,7 +143,7 @@ def export(options: ExportRequest, request: Request):
                     "Audio dataset export from Resonance.\n"
                     "Manifest paths are relative to this archive. Source annotations describe original recordings.\n"
                     "Preserve attribution and review source licenses before use.\n"
-                    "Grouped splits use speaker IDs where known, otherwise source recording IDs; proportions are approximate.\n",
+                    "Original durations, transcripts, and source split metadata are preserved.\n",
                 )
                 for row, content in prepared:
                     archive.writestr(row["audio_path"], content)
