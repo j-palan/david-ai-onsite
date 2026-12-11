@@ -769,17 +769,6 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.clip-id {
-  display: block;
-  width: 100%;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 400;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .source-name {
   display: inline-flex;
   align-items: center;
@@ -821,9 +810,6 @@ h1 {
   background: #f7f9fd;
   color: #405775;
   text-transform: capitalize;
-}
-.unknown-emotion {
-  color: var(--muted);
 }
 .clip-table .actions-cell {
   padding: 0 4px;
@@ -1525,7 +1511,8 @@ h1 {
   .actions-column {
     width: 44px;
   }
-  .clip-table .actions-cell .icon-button:last-child {
+  .clip-table .actions-cell,
+  .clip-table th.actions-heading {
     display: none;
   }
   .clip-table th {
@@ -1664,11 +1651,8 @@ h1 {
 .clip-table th.format-cell {
   width: 130px;
 }
-.clip-table th.emotion-cell {
-  width: 105px;
-}
 .clip-table th.actions-heading {
-  width: 96px;
+  width: 44px;
 }
 @media (max-width: 700px) {
   .clip-table th.duration-heading {
@@ -1677,4 +1661,15 @@ h1 {
   .clip-table th.actions-heading {
     width: 44px;
   }
+}
+
+.clip-table th.play-heading {
+  width: 44px;
+}
+.clip-table td.play-cell {
+  padding: 0;
+}
+.play-cell .icon-button {
+  width: 44px;
+  min-width: 44px;
 }

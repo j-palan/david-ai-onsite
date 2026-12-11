@@ -81,6 +81,9 @@ export function ClipTable({
                 onChange={onSelectAll}
               />
             </th>
+            <th scope="col" className="play-heading">
+              <span className="sr-only">Preview</span>
+            </th>
             <th scope="col">Clip / transcript</th>
             <th scope="col" className="source-cell">
               Dataset
@@ -110,11 +113,8 @@ export function ClipTable({
             <th scope="col" className="format-cell">
               Audio
             </th>
-            <th scope="col" className="emotion-cell">
-              Emotion
-            </th>
             <th scope="col" className="actions-heading">
-              <span className="sr-only">Preview and details</span>
+              <span className="sr-only">Details</span>
             </th>
           </tr>
         </thead>
@@ -143,6 +143,19 @@ export function ClipTable({
                     />
                   </label>
                 </td>
+                <td className="play-cell">
+                  <button
+                    className={`icon-button ${playingId === clip.id ? 'active' : ''}`}
+                    onClick={() => onPlay(clip)}
+                    aria-label={`${playingId === clip.id ? 'Pause' : 'Play'} ${clip.title}`}
+                  >
+                    {playingId === clip.id ? (
+                      <Pause size={16} fill="currentColor" />
+                    ) : (
+                      <Play size={16} fill="currentColor" />
+                    )}
+                  </button>
+                </td>
                 <td className="clip-cell">
                   <button
                     className="clip-title"
@@ -151,7 +164,11 @@ export function ClipTable({
                     title={clip.title}
                   >
                     <span className="clip-text">{clip.title}</span>
-                    <span className="clip-id">{clip.id}</span>
+                    {clip.emotion && (
+                      <span className="emotion-tag" title="Source annotation · acted speech">
+                        {clip.emotion}
+                      </span>
+                    )}
                   </button>
                 </td>
                 <td className="source-cell">
@@ -170,29 +187,7 @@ export function ClipTable({
                     {clip.channels === 1 ? 'Mono' : `${clip.channels} channels`} · {clip.encoding}
                   </small>
                 </td>
-                <td className="emotion-cell">
-                  {clip.emotion ? (
-                    <span className="emotion-tag" title="Source annotation · acted speech">
-                      {clip.emotion}
-                    </span>
-                  ) : (
-                    <span className="unknown-emotion" aria-label="Emotion unlabelled">
-                      —
-                    </span>
-                  )}
-                </td>
                 <td className="actions-cell">
-                  <button
-                    className={`icon-button ${playingId === clip.id ? 'active' : ''}`}
-                    onClick={() => onPlay(clip)}
-                    aria-label={`${playingId === clip.id ? 'Pause' : 'Play'} ${clip.title}`}
-                  >
-                    {playingId === clip.id ? (
-                      <Pause size={16} fill="currentColor" />
-                    ) : (
-                      <Play size={16} fill="currentColor" />
-                    )}
-                  </button>
                   <button
                     className="icon-button"
                     onClick={() => onInspect(clip)}
