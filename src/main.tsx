@@ -69,6 +69,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [elapsed, setElapsed] = useState<number | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<Clip | null>(null);
   const [playing, setPlaying] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
@@ -156,7 +157,7 @@ function App() {
     };
     execute();
     return () => controller.abort();
-  }, [query, mode, kind, similar, health.ready]);
+  }, [query, mode, kind, similar, health.ready, attempt]);
 
   useEffect(() => {
     try {
@@ -219,16 +220,16 @@ function App() {
           <span className="workspace-badge">LOCAL</span>
         </div>
         <p className="nav-label">WORKSPACE</p>
-        <button
-          className={`nav-item ${!savedOnly ? 'active' : ''}`}
-          onClick={() => setSavedOnly(false)}
-        >
+        <button className={`nav-item ${!savedOnly ? 'active' : ''}`} onClick={reset}>
           <Library size={18} />
           Explore library<span>{health.clips || '—'}</span>
         </button>
         <button
           className={`nav-item ${savedOnly ? 'active' : ''}`}
-          onClick={() => setSavedOnly(true)}
+          onClick={() => {
+            reset();
+            setSavedOnly(true);
+          }}
         >
           <Bookmark size={18} />
           Saved clips<span>{saved.length}</span>
@@ -320,6 +321,7 @@ function App() {
                 event.preventDefault();
                 setSimilar(null);
                 setQuery(draft.trim());
+                setAttempt((previous) => previous + 1);
               }}
             >
               <Search size={23} />
@@ -490,11 +492,14 @@ function App() {
                         </div>
                         <h3>{clip.title}</h3>
                         <div className="clip-bottom">
-                          <span>
-                            {clip.transcript
-                              ? 'Transcript available'
-                              : 'Environmental audio · no speech transcript'}
-                          </span>
+                          {clip.transcript ? (
+                            <details className="transcript-details">
+                              <summary>Read transcript</summary>
+                              <p>{clip.transcript}</p>
+                            </details>
+                          ) : (
+                            <span>Environmental audio · no speech transcript</span>
+                          )}
                           {clip.matches && (
                             <details className="match-details">
                               <summary>Why this match?</summary>
@@ -573,7 +578,7 @@ function App() {
                   <h3>{savedOnly ? 'Keep something worth hearing.' : 'No clips in this view.'}</h3>
                   <p>
                     {savedOnly
-                      ? 'Bookmark a clip to find it here later. Saved clips also follow your current search and filters.'
+                      ? 'Bookmark a clip to find it here later.'
                       : 'Try another audio type or reset your search.'}
                   </p>
                   <button onClick={reset}>
