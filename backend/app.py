@@ -18,6 +18,7 @@ from backend.config import COLLECTION, DATA, PREPROCESS_VERSION, ROOT
 from backend.embeddings import Encoders
 from backend.exports import router as export_router
 from backend.metadata import Filters, summarize
+from backend.query import resolve_emotion_query
 from backend.search import Search
 
 log = logging.getLogger("uvicorn.error")
@@ -138,21 +139,30 @@ def require_search():
 
 @app.post("/api/search")
 def search(request: SearchRequest):
-    require_search()
     started = time.perf_counter()
-    with app.state.lock:
-        results = app.state.search.run(
-            request.query, request.mode, request.kind, request.limit, request.strategy, request
-        )
+    try:
+        filters, interpreted_emotion = resolve_emotion_query(request.query, request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    data = eligible(filters)
+    if interpreted_emotion:
+        # Source labels are authoritative for this intent; no inferred emotion scores.
+        results = data[: request.limit]
+    else:
+        require_search()
+        with app.state.lock:
+            results = app.state.search.run(
+                request.query, request.mode, request.kind, request.limit, request.strategy, filters
+            )
     elapsed = round((time.perf_counter() - started) * 1000)
     log.info("search mode=%s results=%d duration_ms=%d", request.mode, len(results), elapsed)
-    data = eligible(request)
     return {
         "results": results,
         "elapsed_ms": elapsed,
         "summary": summarize(results),
         "eligible_summary": summarize(data),
         "eligible_total": len(data),
+        "interpreted_emotion": interpreted_emotion,
     }
 
 

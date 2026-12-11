@@ -83,13 +83,16 @@ export function useExplorer() {
   const [error, setError] = useState('');
   const [storageError, setStorageError] = useState('');
   const [elapsed, setElapsed] = useState<number | null>(null);
+  const [interpretedEmotion, setInterpretedEmotion] = useState<string | null>(null);
   const [limit, setLimit] = useState(50);
   const [attempt, setAttempt] = useState(0);
   const snapshot: Snapshot = {
     query: query || null,
     mode,
     similar_to: similar?.id || null,
-    filters: effectiveFilters,
+    filters: interpretedEmotion
+      ? { ...effectiveFilters, emotion: interpretedEmotion }
+      : effectiveFilters,
   };
 
   useEffect(() => {
@@ -148,6 +151,7 @@ export function useExplorer() {
     setLoading(true);
     setError('');
     setElapsed(null);
+    setInterpretedEmotion(null);
     if (
       filters.min_duration != null &&
       filters.max_duration != null &&
@@ -184,6 +188,7 @@ export function useExplorer() {
           setSummary(data.summary);
           setEligibleTotal(data.eligible_total);
           setElapsed(data.elapsed_ms ?? null);
+          setInterpretedEmotion(data.interpreted_emotion ?? null);
         }
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -208,6 +213,7 @@ export function useExplorer() {
     setCollectionId(null);
   };
   const clearSearch = () => {
+    setInterpretedEmotion(null);
     setQuery('');
     setDraft('');
     setSimilar(null);
@@ -275,6 +281,7 @@ export function useExplorer() {
     limit,
     setLimit,
     snapshot,
+    interpretedEmotion,
     reset,
     clearSearch,
     submit,

@@ -171,3 +171,18 @@ def test_removed_export_options_are_rejected(corpus):
     for removed in [{"duration": 10}, {"assign_splits": True}, {"seed": "test"}]:
         response = client.post("/api/exports", json={"clip_ids": ["long"], "format": "zip", **removed})
         assert response.status_code == 422
+
+
+@pytest.mark.parametrize("query", ["angry", "anger", "angry speech"])
+def test_emotion_search_agrees_with_filter_and_honors_other_constraints(corpus, query):
+    client = TestClient(app)
+    response = client.post("/api/search", json={"query": query, "min_duration": 10})
+    assert response.status_code == 200
+    search = response.json()
+    browse = client.post("/api/browse", json={"emotion": "angry", "min_duration": 10}).json()
+    assert [clip["id"] for clip in search["results"]] == [clip["id"] for clip in browse["results"]]
+    assert search["interpreted_emotion"] == "angry"
+    assert search["eligible_total"] == search["summary"]["count"] == 1
+    assert client.post("/api/search", json={"query": query, "source": "ESC-50"}).json()["results"] == []
+    assert client.post("/api/search", json={"query": query, "clip_ids": []}).json()["results"] == []
+    assert client.post("/api/search", json={"query": query, "emotion": "happy"}).status_code == 422

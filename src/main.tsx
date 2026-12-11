@@ -285,15 +285,23 @@ function App() {
           onChange={data.setFilters}
           onAdvanced={() => setAdvanced(true)}
         />
-        {data.similar && (
+        {(data.similar || data.interpretedEmotion) && (
           <div className="query-context">
             <AudioLines size={15} />
             <span>
-              Audio query: <code>{data.similar.id}</code>
+              {data.similar ? (
+                <>
+                  Audio query: <code>{data.similar.id}</code>
+                </>
+              ) : (
+                <>
+                  Emotion: <strong>{data.interpretedEmotion}</strong> · source annotation
+                </>
+              )}
             </span>
             <button
               className="icon-button"
-              aria-label="Clear audio query"
+              aria-label={data.similar ? 'Clear audio query' : 'Clear emotion search'}
               onClick={data.clearSearch}
             >
               <X size={15} />
@@ -316,7 +324,11 @@ function App() {
             <div className="results-count">
               <strong>{data.results.length} clips</strong>
               {data.query || data.similar ? (
-                <span>ranked from {data.eligibleTotal} eligible</span>
+                <span>
+                  {data.interpretedEmotion
+                    ? 'matching source annotations'
+                    : `ranked from ${data.eligibleTotal} eligible`}
+                </span>
               ) : (
                 <span>{time(data.summary.duration)} total</span>
               )}
@@ -400,9 +412,11 @@ function App() {
           />
           <footer className="table-footer">
             <span>
-              {data.query || data.similar
-                ? 'Semantic results are nearest matches.'
-                : 'Select clips to save a collection or export a dataset.'}
+              {data.interpretedEmotion
+                ? 'Matched using source emotion annotations.'
+                : data.query || data.similar
+                  ? 'Semantic results are nearest matches.'
+                  : 'Select clips to save a collection or export a dataset.'}
             </span>
             <span>Emotion labels are source annotations.</span>
           </footer>
