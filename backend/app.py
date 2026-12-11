@@ -3,6 +3,7 @@ import logging
 import threading
 import time
 from contextlib import asynccontextmanager
+from itertools import zip_longest
 from pathlib import Path
 from typing import Literal
 
@@ -28,15 +29,15 @@ async def lifespan(app):
     app.state.clips = {}
     try:
         clips = json.loads((DATA / "manifest.json").read_text())
+        app.state.clips = {clip["id"]: clip for clip in clips}
         index = json.loads((DATA / "index.json").read_text())
         client = QdrantClient(path=str(DATA / "qdrant"), force_disable_check_same_thread=True)
         app.state.client = client
         if client.count(COLLECTION).count != len(clips) or index["count"] != len(clips):
             raise RuntimeError("Index and manifest differ. Re-run ingestion.")
-        app.state.clips = {clip["id"]: clip for clip in clips}
         app.state.index = index
     except Exception:
-        app.state.error = "Dataset unavailable. Run the download and ingestion commands in README."
+        app.state.error = "Index unavailable. Run make data and make ingest, then restart make api."
         log.exception("Dataset initialization failed")
 
     def warm():
@@ -71,6 +72,7 @@ class SearchRequest(BaseModel):
     mode: Literal["combined", "transcript", "audio"] = "combined"
     kind: Literal["speech", "sound"] | None = None
     limit: int = Field(default=20, ge=1, le=50)
+    strategy: Literal["relative", "rrf"] = "relative"
 
     @field_validator("query")
     @classmethod
@@ -93,6 +95,10 @@ def health():
 @app.get("/api/clips")
 def clips(kind: Literal["speech", "sound"] | None = None):
     results = list(app.state.clips.values())
+    if not kind:
+        speech = [clip for clip in results if clip["kind"] == "speech"]
+        sounds = [clip for clip in results if clip["kind"] == "sound"]
+        results = [clip for pair in zip_longest(speech, sounds) for clip in pair if clip]
     return {"results": [clip for clip in results if not kind or clip["kind"] == kind]}
 
 
@@ -106,7 +112,9 @@ def search(request: SearchRequest):
     require_search()
     started = time.perf_counter()
     with app.state.lock:
-        results = app.state.search.run(request.query, request.mode, request.kind, request.limit)
+        results = app.state.search.run(
+            request.query, request.mode, request.kind, request.limit, request.strategy
+        )
     elapsed = round((time.perf_counter() - started) * 1000)
     log.info("search mode=%s results=%d duration_ms=%d", request.mode, len(results), elapsed)
     return {"results": results, "elapsed_ms": elapsed}

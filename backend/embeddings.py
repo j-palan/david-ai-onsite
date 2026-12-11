@@ -39,7 +39,7 @@ class Encoders:
         if len(audio) > 480000:
             raise ValueError("Corpus clips must be at most 10 seconds; segment longer files first")
         with torch.inference_mode():
-            inputs = self.processor(audios=[audio], sampling_rate=48000, return_tensors="pt")
+            inputs = self.processor(audio=[audio], sampling_rate=48000, return_tensors="pt")
             vector = self.clap.get_audio_features(**inputs)
         return self.normalize(vector)
 

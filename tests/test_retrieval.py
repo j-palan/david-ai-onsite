@@ -63,7 +63,7 @@ def test_similar_excludes_self_and_obeys_filter(search):
         search.similar("unknown")
 
 
-def test_fusion_uses_ranks_instead_of_unrelated_score_scales():
+def test_rrf_baseline_uses_ranks_instead_of_unrelated_score_scales():
     def hit(key, score):
         return models.ScoredPoint(id=1, version=0, score=score, payload={"id": key})
 
@@ -71,7 +71,27 @@ def test_fusion_uses_ranks_instead_of_unrelated_score_scales():
         {
             "audio": [hit("both", 0.01), hit("audio", 0.009)],
             "transcript": [hit("text", 0.99), hit("both", 0.98)],
-        }
+        },
+        strategy="rrf",
     )
     assert results[0]["id"] == "both"
     assert set(results[0]["matches"]) == {"audio", "transcript"}
+
+
+def test_combined_does_not_reward_speech_just_for_having_two_vectors():
+    def hit(key, score):
+        return models.ScoredPoint(id=1, version=0, score=score, payload={"id": key})
+
+    results = fuse(
+        {
+            "audio": [hit("dog", 0.8), hit("speech", 0.1), hit("other", 0.09)],
+            "transcript": [hit("speech", 0.15), hit("other", 0.14)],
+        }
+    )
+    assert results[0]["id"] == "dog"
+
+
+def test_relative_fusion_handles_empty_and_constant_rankings():
+    assert fuse({"audio": []}) == []
+    hit = models.ScoredPoint(id=1, version=0, score=0.5, payload={"id": "one"})
+    assert fuse({"audio": [hit]})[0]["score"] == 0
