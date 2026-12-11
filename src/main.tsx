@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   AudioLines,
@@ -8,42 +8,82 @@ import {
   Pause,
   Sparkles,
   Library,
-  Bookmark,
-  SlidersHorizontal,
+  Folder,
+  FolderPlus,
+  Download,
   X,
   Headphones,
   ChevronRight,
   ExternalLink,
-  Radio,
-  Volume2,
+  Info,
+  Trash2,
+  Pencil,
+  CheckSquare,
 } from 'lucide-react';
+import { CollectionDialog, ExportDialog, FilterPanel, Stats } from './Curation';
+import { Clip, Collection, Filters, Mode, Snapshot, Summary, summarize, time } from './types';
 import './style.css';
 
-type Kind = 'speech' | 'sound' | '';
-type Mode = 'combined' | 'transcript' | 'audio';
-type Clip = {
-  id: string;
-  title: string;
-  transcript: string | null;
-  label: string | null;
-  kind: 'speech' | 'sound';
-  source: string;
-  duration: number;
-  peaks: number[];
-  source_url: string;
-  license: string;
-  matches?: Record<string, { rank: number; similarity: number }>;
-};
-type Health = { ready: boolean; error: string | null; clips: number };
-const modes = [
-  { id: 'combined', title: 'Combined', hint: 'Meaning + sound' },
-  { id: 'transcript', title: 'Speech', hint: 'What was said' },
-  { id: 'audio', title: 'Sounds', hint: 'What it sounds like' },
-] as const;
-const duration = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const initial = new URLSearchParams(location.search);
-
+const emptySummary = summarize([]);
+const modes = [
+  { id: 'combined', title: 'Combined' },
+  { id: 'transcript', title: 'Transcript' },
+  { id: 'audio', title: 'Acoustic' },
+] as const;
+const filterKeys = [
+  'kind',
+  'source',
+  'emotion',
+  'language',
+  'min_duration',
+  'max_duration',
+  'sample_rate',
+  'channels',
+  'max_silence',
+  'max_clipping',
+];
+const numericFilters = [
+  'min_duration',
+  'max_duration',
+  'sample_rate',
+  'channels',
+  'max_silence',
+  'max_clipping',
+];
+function initialFilters(): Filters {
+  return Object.fromEntries(
+    filterKeys
+      .filter((key) => initial.has(key))
+      .map((key) => [
+        key,
+        numericFilters.includes(key) ? Number(initial.get(key)) : initial.get(key),
+      ]),
+  );
+}
+function readCollections(): Collection[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem('resonance-collections') || 'null');
+    if (Array.isArray(stored))
+      return stored.filter(
+        (c) => typeof c.id === 'string' && typeof c.name === 'string' && Array.isArray(c.clipIds),
+      );
+    const saved = JSON.parse(localStorage.getItem('resonance-saved') || '[]');
+    return Array.isArray(saved) && saved.length
+      ? [
+          {
+            id: 'saved-migration',
+            name: 'Saved clips',
+            clipIds: saved,
+            createdAt: new Date().toISOString(),
+            snapshot: { mode: 'combined', filters: {} },
+          },
+        ]
+      : [];
+  } catch {
+    return [];
+  }
+}
 function Waveform({ peaks }: { peaks: number[] }) {
   return (
     <div className="waveform" aria-hidden="true">
@@ -55,33 +95,50 @@ function Waveform({ peaks }: { peaks: number[] }) {
 }
 
 function App() {
-  const [health, setHealth] = useState<Health>({ ready: false, error: null, clips: 0 });
+  const [health, setHealth] = useState({ ready: false, error: null as string | null, clips: 0 });
+  const [catalog, setCatalog] = useState<Clip[]>([]);
   const [draft, setDraft] = useState(initial.get('q') || '');
   const [query, setQuery] = useState(initial.get('q') || '');
   const [mode, setMode] = useState<Mode>(
-    (['combined', 'transcript', 'audio'].includes(initial.get('mode') || '')
-      ? initial.get('mode')
-      : 'combined') as Mode,
+    ['combined', 'transcript', 'audio'].includes(initial.get('mode') || '')
+      ? (initial.get('mode') as Mode)
+      : 'combined',
   );
-  const [kind, setKind] = useState<Kind>('');
+  const [filters, setFilters] = useState<Filters>(initialFilters);
+  const [collections, setCollections] = useState<Collection[]>(readCollections);
+  const [collectionId, setCollectionId] = useState<string | null>(null);
+  const activeCollection = collections.find((c) => c.id === collectionId) || null;
+  const effectiveFilters = useMemo(
+    () => ({ ...filters, ...(activeCollection ? { clip_ids: activeCollection.clipIds } : {}) }),
+    [filters, activeCollection],
+  );
+  const [picked, setPicked] = useState<string[]>([]);
+  const pickedClips = catalog.filter((c) => picked.includes(c.id));
   const [results, setResults] = useState<Clip[]>([]);
+  const [summary, setSummary] = useState<Summary>(emptySummary);
+  const [eligibleTotal, setEligibleTotal] = useState(0);
   const [similar, setSimilar] = useState<Clip | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [storageError, setStorageError] = useState('');
   const [elapsed, setElapsed] = useState<number | null>(null);
+  const [limit, setLimit] = useState(50);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<Clip | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [savedOnly, setSavedOnly] = useState(false);
-  const [saved, setSaved] = useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('resonance-saved') || '[]');
-    } catch {
-      return [];
-    }
-  });
+  const [collectionDialog, setCollectionDialog] = useState<{
+    existing: Collection | null;
+    ids: string[];
+  } | null>(null);
+  const [exporting, setExporting] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const snapshot: Snapshot = {
+    query: query || null,
+    mode,
+    similar_to: similar?.id || null,
+    filters: effectiveFilters,
+  };
 
   useEffect(() => {
     let active = true;
@@ -89,13 +146,13 @@ function App() {
       try {
         const response = await fetch('/api/health');
         if (!response.ok) throw new Error();
-        const h = await response.json();
-        if (active) setHealth(h);
+        const value = await response.json();
+        if (active) setHealth(value);
       } catch {
         if (active)
           setHealth({
             ready: false,
-            error: 'Cannot reach the server. Check that the API is running.',
+            error: 'Cannot reach the API. Check that the server is running.',
             clips: 0,
           });
       }
@@ -107,68 +164,32 @@ function App() {
       clearInterval(timer);
     };
   }, []);
-
   useEffect(() => {
     const controller = new AbortController();
-    const params = new URLSearchParams();
-    if (query) {
-      params.set('q', query);
-      params.set('mode', mode);
-    }
-    history.replaceState({}, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
-    setLoading(true);
-    setError('');
-    setElapsed(null);
-    const execute = async () => {
-      try {
-        const filter = kind ? `?kind=${kind}` : '';
-        const url = similar
-          ? `/api/clips/${similar.id}/similar${filter}`
-          : query
-            ? '/api/search'
-            : `/api/clips${filter}`;
-        const response = await fetch(url, {
-          signal: controller.signal,
-          ...(query && !similar
-            ? {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ query, mode, kind: kind || null, limit: 50 }),
-              }
-            : {}),
-        });
-        const data = await response.json();
-        if (!response.ok)
-          throw new Error(
-            typeof data.detail === 'string' ? data.detail : 'Search failed. Try a shorter query.',
-          );
-        if (!controller.signal.aborted) {
-          setResults(data.results);
-          setElapsed(data.elapsed_ms ?? null);
-        }
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Something went wrong.');
-          setResults([]);
-        }
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    };
-    execute();
+    fetch('/api/clips', { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!controller.signal.aborted) setCatalog(data.results || []);
+      })
+      .catch(() => {});
     return () => controller.abort();
-  }, [query, mode, kind, similar, health.ready, attempt]);
-
+  }, [health.clips]);
   useEffect(() => {
     try {
-      localStorage.setItem('resonance-saved', JSON.stringify(saved));
+      localStorage.setItem('resonance-collections', JSON.stringify(collections));
+      setStorageError('');
     } catch {
-      /* Saving is optional in private browsing. */
+      setStorageError('Browser storage is unavailable. Export your collection to preserve it.');
     }
-  }, [saved]);
+  }, [collections]);
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
-      if (event.key === '/' && !(event.target instanceof HTMLInputElement)) {
+      if (
+        event.key === '/' &&
+        !(event.target instanceof HTMLInputElement) &&
+        !(event.target instanceof HTMLTextAreaElement) &&
+        !document.querySelector('[role="dialog"]')
+      ) {
         event.preventDefault();
         searchRef.current?.focus();
       }
@@ -177,32 +198,115 @@ function App() {
     return () => window.removeEventListener('keydown', listener);
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    if (query) {
+      params.set('q', query);
+      params.set('mode', mode);
+    }
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value != null) params.set(key, String(value));
+    });
+    history.replaceState({}, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+    setLoading(true);
+    setError('');
+    setElapsed(null);
+    if (
+      filters.min_duration != null &&
+      filters.max_duration != null &&
+      filters.min_duration > filters.max_duration
+    ) {
+      setError('Minimum duration must be no greater than maximum duration.');
+      setLoading(false);
+      setResults([]);
+      setSummary(emptySummary);
+      setEligibleTotal(0);
+      return () => controller.abort();
+    }
+    const run = async () => {
+      try {
+        const url = similar ? '/api/similar' : query ? '/api/search' : '/api/browse';
+        const response = await fetch(url, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...effectiveFilters,
+            ...(similar ? { clip_id: similar.id, limit } : query ? { query, mode, limit } : {}),
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(
+            typeof data.detail === 'string'
+              ? data.detail
+              : 'Check the filter values and try again.',
+          );
+        if (!controller.signal.aborted) {
+          setResults(data.results);
+          setSummary(data.summary);
+          setEligibleTotal(data.eligible_total);
+          setElapsed(data.elapsed_ms ?? null);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : 'Request failed');
+          setResults([]);
+          setSummary(emptySummary);
+          setEligibleTotal(0);
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    run();
+    return () => controller.abort();
+  }, [query, mode, effectiveFilters, similar, health.ready, attempt, limit]);
+
+  const reset = () => {
+    setQuery('');
+    setDraft('');
+    setSimilar(null);
+    setFilters({});
+    setCollectionId(null);
+  };
   const play = (clip: Clip) => {
     if (selected?.id === clip.id) {
       if (audioRef.current?.paused)
         audioRef.current.play().catch(() => setError('Playback failed. Try again.'));
       else audioRef.current?.pause();
-    } else {
-      setSelected(clip);
-    }
+    } else setSelected(clip);
   };
-  const reset = () => {
+  const toggle = (id: string) =>
+    setPicked((previous) =>
+      previous.includes(id) ? previous.filter((key) => key !== id) : [...previous, id],
+    );
+  const allPicked = results.length > 0 && results.every((c) => picked.includes(c.id));
+  const selectResults = () =>
+    setPicked((previous) =>
+      allPicked
+        ? previous.filter((id) => !results.some((c) => c.id === id))
+        : [...new Set([...previous, ...results.map((c) => c.id)])],
+    );
+  const openCollection = (collection: Collection) => {
+    reset();
+    setCollectionId(collection.id);
+    setPicked(collection.clipIds);
+  };
+  const saveCollection = (collection: Collection) => {
+    setCollections((previous) => [...previous.filter((c) => c.id !== collection.id), collection]);
+    setCollectionDialog(null);
+    setCollectionId(collection.id);
     setQuery('');
     setDraft('');
+    setFilters({});
     setSimilar(null);
-    setKind('');
-    setSavedOnly(false);
   };
-  const example = (text: string, nextMode: Mode) => {
-    setSimilar(null);
-    setDraft(text);
-    setQuery(text);
-    setMode(nextMode);
-  };
-  const visible = results.filter((clip) => !savedOnly || saved.includes(clip.id));
+  const filterCount = Object.values(filters).filter((value) => value != null).length;
 
   return (
-    <div className="app-shell">
+    <div className="app-shell curation-workspace">
       <aside className="sidebar">
         <button className="brand" onClick={reset} aria-label="Resonance home">
           <span className="brand-mark">
@@ -215,46 +319,61 @@ function App() {
             <Headphones size={17} />
           </span>
           <div>
-            Audio workspace<small>Personal collection</small>
+            Dataset workspace<small>Local research environment</small>
           </div>
-          <span className="workspace-badge">LOCAL</span>
         </div>
         <p className="nav-label">WORKSPACE</p>
-        <button className={`nav-item ${!savedOnly ? 'active' : ''}`} onClick={reset}>
+        <button className={`nav-item ${!activeCollection ? 'active' : ''}`} onClick={reset}>
           <Library size={18} />
-          Explore library<span>{health.clips || '—'}</span>
+          Explore data<span>{health.clips || '—'}</span>
         </button>
-        <button
-          className={`nav-item ${savedOnly ? 'active' : ''}`}
-          onClick={() => {
-            reset();
-            setSavedOnly(true);
-          }}
-        >
-          <Bookmark size={18} />
-          Saved clips<span>{saved.length}</span>
-        </button>
-        <p className="nav-label collections-label">COLLECTIONS</p>
-        <button
-          className={`collection ${kind === 'speech' ? 'chosen' : ''}`}
-          onClick={() => setKind(kind === 'speech' ? '' : 'speech')}
-        >
-          <span className="dot speech-dot" />
-          Spoken words<span>LibriSpeech</span>
-        </button>
-        <button
-          className={`collection ${kind === 'sound' ? 'chosen' : ''}`}
-          onClick={() => setKind(kind === 'sound' ? '' : 'sound')}
-        >
-          <span className="dot sound-dot" />
-          Everyday sounds<span>ESC-50</span>
-        </button>
+        <p className="nav-label collections-label">YOUR COLLECTIONS</p>
+        <div className="collection-list">
+          {collections.map((collection) => (
+            <button
+              key={collection.id}
+              className={`nav-item ${collection.id === collectionId ? 'active' : ''}`}
+              aria-label={`Open collection ${collection.name}`}
+              onClick={() => openCollection(collection)}
+              title={collection.name}
+            >
+              <Folder size={17} />
+              <span className="collection-name">{collection.name}</span>
+              <span>{collection.clipIds.length}</span>
+            </button>
+          ))}
+          {!collections.length && (
+            <p className="empty-collections">
+              Select clips and save a collection to build a reusable dataset.
+            </p>
+          )}
+        </div>
+        <p className="nav-label collections-label">SOURCE DATASETS</p>
+        {['LibriSpeech', 'ESC-50', 'RAVDESS'].map((source) => (
+          <button
+            className={`collection ${filters.source === source ? 'chosen' : ''}`}
+            key={source}
+            onClick={() =>
+              setFilters({ ...filters, source: filters.source === source ? null : source })
+            }
+          >
+            <span className={`dot ${source === 'ESC-50' ? 'sound-dot' : 'speech-dot'}`} />
+            {source}
+            <span>
+              {source === 'RAVDESS'
+                ? 'Acted emotion'
+                : source === 'ESC-50'
+                  ? 'Sounds'
+                  : 'Read speech'}
+            </span>
+          </button>
+        ))}
         <div className="sidebar-note">
           <span className="note-icon">
-            <Sparkles size={19} />
+            <CheckSquare size={19} />
           </span>
-          <strong>A little curiosity goes a long way.</strong>
-          <p>Find a phrase. Follow a sound. Discover something unexpected.</p>
+          <strong>From discovery to training data.</strong>
+          <p>Filter your corpus, inspect annotations, and export a reproducible selection.</p>
         </div>
         <div className="sidebar-bottom">
           <span className={`status-dot ${health.ready ? 'online' : ''}`} />
@@ -263,32 +382,33 @@ function App() {
             : health.error
               ? 'Setup required'
               : 'Models warming up'}
-          <small>Runs on your machine</small>
+          <small>Audio and inference stay local</small>
         </div>
       </aside>
-
       <main>
         <header className="topbar">
           <span>
-            Workspace <ChevronRight size={14} /> <strong>Explore library</strong>
+            Dataset workspace
+            <ChevronRight size={14} />
+            <strong>{activeCollection?.name || 'Explore data'}</strong>
           </span>
           <details className="about">
             <summary>
-              How search works <span>?</span>
+              About this corpus <Info size={15} />
             </summary>
             <div>
-              <strong>Two ways to listen</strong>
+              <strong>Inspect before you train</strong>
               <p>
-                Speech search finds meaning in transcripts using MiniLM. Sound search matches your
-                description to audio with CLAP. Combined merges their rankings.
+                Read speech from LibriSpeech, environmental audio from ESC-50, and acted emotional
+                speech from RAVDESS. Unknown emotion is not neutral.
               </p>
               <p>
-                Find similar compares audio embeddings. Similarity describes sound, not necessarily
-                the words being spoken.
+                Transcript search finds spoken meaning. Acoustic search compares actual audio with
+                CLAP. Emotion filters use supplied RAVDESS labels, not model predictions.
               </p>
               <p>
-                This is a small research collection. Every search returns nearest matches, even when
-                the concept is absent.
+                Nearest neighbors can be irrelevant. Duration and metadata filters establish
+                eligibility before ranking.
               </p>
               <a href="/docs" target="_blank" rel="noreferrer">
                 Explore the API <ArrowUpRight size={14} />
@@ -298,23 +418,55 @@ function App() {
         </header>
         <div className="content">
           <div className="eyebrow">
-            <span /> THE AUDIO EXPLORER
+            <span />
+            AUDIO DATA CURATION
           </div>
           <div className="heading-row">
             <div>
-              <h1>Every sound has a story.</h1>
+              <h1>{activeCollection ? activeCollection.name : 'Build your next training set.'}</h1>
               <p className="subtitle">
-                Search beyond filenames. Discover audio by words, meaning, or sound.
+                Find the right audio. Inspect the evidence. Export data you can reproduce.
               </p>
             </div>
-            <div className="collection-count">
-              <AudioLines size={23} />
-              <div>
-                <strong>{health.clips || '—'}</strong>
-                <span>clips to discover</span>
+            {activeCollection && (
+              <div className="collection-management">
+                <button
+                  title="Rename collection"
+                  aria-label="Rename collection"
+                  onClick={() =>
+                    setCollectionDialog({
+                      existing: activeCollection,
+                      ids: activeCollection.clipIds,
+                    })
+                  }
+                >
+                  <Pencil size={17} />
+                </button>
+                <button
+                  title="Delete collection"
+                  aria-label="Delete collection"
+                  onClick={() => {
+                    setCollections((previous) =>
+                      previous.filter((c) => c.id !== activeCollection.id),
+                    );
+                    setCollectionId(null);
+                  }}
+                >
+                  <Trash2 size={17} />
+                </button>
               </div>
-            </div>
+            )}
           </div>
+          {activeCollection && (
+            <details className="collection-recipe">
+              <summary>Inspect saved selection criteria</summary>
+              <p>
+                Collection membership is frozen by clip ID. This snapshot records the active query
+                and filters at save time; selections may span multiple views.
+              </p>
+              <pre>{JSON.stringify(activeCollection.snapshot, null, 2)}</pre>
+            </details>
+          )}
           <section className="search-panel" aria-label="Search audio">
             <form
               onSubmit={(event) => {
@@ -332,148 +484,226 @@ function App() {
                 ref={searchRef}
                 id="search"
                 value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder="A phrase, a feeling, a familiar sound…"
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Search spoken content or describe an acoustic event…"
                 maxLength={500}
               />
               {draft && (
                 <button
                   className="clear-query"
                   type="button"
+                  aria-label="Clear search"
                   onClick={() => {
                     setDraft('');
                     setQuery('');
                     setSimilar(null);
                   }}
-                  aria-label="Clear search"
                 >
                   <X size={17} />
                 </button>
               )}
               <button
                 className="search-submit"
-                disabled={!health.ready || !draft.trim()}
                 type="submit"
+                disabled={!health.ready || !draft.trim()}
               >
-                Search <ArrowUpRight size={17} />
+                Search
+                <ArrowUpRight size={17} />
               </button>
             </form>
             <div className="search-options">
-              <div className="mode-tabs" role="group" aria-label="Search mode">
+              <div className="mode-tabs" role="group" aria-label="Retrieval mode">
                 {modes.map((item) => (
                   <button
                     key={item.id}
-                    aria-pressed={mode === item.id}
-                    title={item.hint}
                     className={mode === item.id ? 'selected' : ''}
+                    aria-pressed={mode === item.id}
                     onClick={() => {
                       setMode(item.id);
                       setSimilar(null);
                     }}
                   >
-                    {item.id === 'combined' ? (
-                      <Sparkles size={14} />
-                    ) : item.id === 'transcript' ? (
-                      <Volume2 size={14} />
-                    ) : (
-                      <AudioLines size={14} />
-                    )}{' '}
+                    {item.id === 'combined' ? <Sparkles size={14} /> : <AudioLines size={14} />}{' '}
                     {item.title}
                   </button>
                 ))}
               </div>
               <span className="search-hint">
-                {modes.find((item) => item.id === mode)?.hint}
-                <kbd>/</kbd> to focus
+                Semantic ranking is optional<kbd>/</kbd> to focus
               </span>
             </div>
           </section>
           <div className="examples">
-            <span>Try a little inspiration</span>
-            {[
-              ['A dog barking', 'audio'],
-              ['Someone coughing', 'audio'],
-              ['A question', 'transcript'],
-              ['Rain on a window', 'audio'],
-            ].map(([text, m]) => (
-              <button key={text} onClick={() => example(text, m as Mode)}>
-                {text}
-                <ArrowUpRight size={12} />
-              </button>
-            ))}
+            <span>Start with a data requirement</span>
+            <button
+              onClick={() => {
+                reset();
+                setFilters({ min_duration: 10, max_duration: 15, kind: 'speech' });
+              }}
+            >
+              10–15 second speech
+              <ArrowUpRight size={12} />
+            </button>
+            <button
+              onClick={() => {
+                reset();
+                setFilters({ emotion: 'angry', kind: 'speech' });
+              }}
+            >
+              Angry speech · annotated
+              <ArrowUpRight size={12} />
+            </button>
+            <button
+              onClick={() => {
+                setSimilar(null);
+                setDraft('a dog barking');
+                setQuery('a dog barking');
+                setMode('audio');
+              }}
+            >
+              A dog barking
+              <ArrowUpRight size={12} />
+            </button>
           </div>
+          <FilterPanel filters={filters} onChange={setFilters} />
           {!health.ready && (
             <div className={`notice ${health.error ? 'error' : ''}`} role="status">
               {health.error ||
-                'The search models are warming up. You can browse and play the collection while they load.'}
+                'Models are warming up. Metadata filtering, playback, and exports remain available.'}
             </div>
           )}
+          {storageError && (
+            <div className="notice error" role="alert">
+              {storageError}
+            </div>
+          )}
+          <Stats
+            summary={summary}
+            label={query || similar ? 'Retrieved results' : 'Matching data'}
+          />
           <section className="library" aria-label="Audio results">
             <div className="results-heading">
               <div>
                 <h2>
                   {similar
-                    ? 'Follow the sound'
-                    : savedOnly
-                      ? 'Your saved clips'
-                      : query
-                        ? 'Search results'
-                        : 'The collection'}
-                  <span>{visible.length}</span>
+                    ? 'Acoustically similar'
+                    : query
+                      ? 'Ranked results'
+                      : activeCollection
+                        ? 'Collection clips'
+                        : 'Matching clips'}
+                  <span>{results.length}</span>
                 </h2>
                 <p>
                   {similar
-                    ? `Sounds like “${similar.title.slice(0, 70)}${similar.title.length > 70 ? '…' : ''}”`
+                    ? `Similar to ${similar.id}`
                     : query
-                      ? `Closest matches for “${query}”`
-                      : 'A small collection. A world of things to hear.'}
+                      ? `“${query}” · top ${results.length} from ${eligibleTotal} eligible clips`
+                      : `${eligibleTotal} clips meet your metadata filters`}
                   {elapsed !== null && <span className="elapsed"> · {elapsed} ms</span>}
                 </p>
               </div>
-              <label className="filter">
-                <SlidersHorizontal size={15} />
-                <span className="sr-only">Filter audio type</span>
-                <select value={kind} onChange={(event) => setKind(event.target.value as Kind)}>
-                  <option value="">All audio</option>
-                  <option value="speech">Speech only</option>
-                  <option value="sound">Sounds only</option>
-                </select>
-              </label>
-            </div>
-            {(query || similar || kind || savedOnly) && (
-              <div className="active-filters">
-                <button onClick={reset}>
-                  Reset view <X size={13} />
-                </button>
-                {similar && <span>Audio-to-audio similarity</span>}
-                {kind && <span>{kind === 'speech' ? 'Spoken words' : 'Everyday sounds'}</span>}
+              <div className="results-controls">
+                {(query || similar) && (
+                  <label>
+                    Result limit
+                    <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
+                      {[20, 50, 100].map((value) => (
+                        <option key={value}>{value}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {(filterCount > 0 || query || similar) && (
+                  <button
+                    className="secondary-action"
+                    onClick={() => {
+                      setFilters({});
+                      setDraft('');
+                      setQuery('');
+                      setSimilar(null);
+                    }}
+                  >
+                    Clear filters
+                    <X size={14} />
+                  </button>
+                )}
               </div>
-            )}
+            </div>
+            <div className="selection-toolbar">
+              <div>
+                <button
+                  className="secondary-action"
+                  disabled={!results.length || loading}
+                  onClick={selectResults}
+                >
+                  <CheckSquare size={15} />
+                  {allPicked ? 'Deselect results' : `Select ${results.length} results`}
+                </button>
+                <span>
+                  <strong>{pickedClips.length} selected</strong>
+                  {pickedClips.length > 0 &&
+                    ` · ${time(pickedClips.reduce((sum, c) => sum + c.duration, 0))} · ${summarize(pickedClips).speakers} speakers`}
+                </span>
+                {picked.length > 0 && (
+                  <button className="text-action" onClick={() => setPicked([])}>
+                    Clear selection
+                  </button>
+                )}
+              </div>
+              <div>
+                <button
+                  className="secondary-action"
+                  disabled={!pickedClips.length}
+                  onClick={() =>
+                    setCollectionDialog({ existing: null, ids: pickedClips.map((c) => c.id) })
+                  }
+                >
+                  <FolderPlus size={15} />
+                  Save collection
+                </button>
+                <button
+                  className="primary-action"
+                  disabled={!pickedClips.length}
+                  onClick={() => setExporting(true)}
+                >
+                  <Download size={15} />
+                  Export dataset
+                </button>
+              </div>
+            </div>
             {error && (
               <div className="notice error" role="alert">
                 {error}
               </div>
             )}
-            <div className="list-header">
-              <span>CLIP / DESCRIPTION</span>
+            <div className="list-header dataset-list-header">
+              <span>SELECT / CLIP & ANNOTATIONS</span>
               <span>AUDIO PREVIEW</span>
-              <span>SOURCE</span>
+              <span>PROPERTIES</span>
               <span>ACTIONS</span>
             </div>
             {loading ? (
               <div className="skeletons" role="status" aria-label="Loading clips">
-                {[1, 2, 3, 4].map((i) => (
+                {[1, 2, 3].map((i) => (
                   <div className="skeleton" key={i} />
                 ))}
               </div>
-            ) : visible.length ? (
+            ) : results.length ? (
               <div className="clip-list">
-                {visible.map((clip, index) => (
+                {results.map((clip) => (
                   <article
-                    className={`clip-row ${selected?.id === clip.id ? 'current' : ''}`}
+                    className={`clip-row dataset-row ${selected?.id === clip.id ? 'current' : ''} ${picked.includes(clip.id) ? 'picked' : ''}`}
                     key={clip.id}
                   >
                     <div className="clip-description">
+                      <input
+                        className="clip-checkbox"
+                        type="checkbox"
+                        checked={picked.includes(clip.id)}
+                        onChange={() => toggle(clip.id)}
+                        aria-label={`Select clip ${clip.id}`}
+                      />
                       <button
                         className={`play-button ${clip.kind}`}
                         onClick={() => play(clip)}
@@ -487,30 +717,72 @@ function App() {
                       </button>
                       <div>
                         <div className="clip-meta">
-                          <span>{clip.kind === 'speech' ? 'SPOKEN WORDS' : 'EVERYDAY SOUNDS'}</span>
-                          <span className="clip-number">{String(index + 1).padStart(2, '0')}</span>
+                          <a href={clip.source_url} target="_blank" rel="noreferrer">
+                            {clip.source}
+                            <ExternalLink size={10} />
+                          </a>
+                          <span>{clip.id}</span>
                         </div>
                         <h3>{clip.title}</h3>
+                        <div className="annotation-row">
+                          {clip.emotion ? (
+                            <span className="emotion-tag">
+                              {clip.emotion}
+                              <span>source label · acted</span>
+                            </span>
+                          ) : (
+                            <span className="unknown-tag">Emotion unlabelled</span>
+                          )}
+                          {clip.label && (
+                            <span className="event-tag">{clip.label.replaceAll('_', ' ')}</span>
+                          )}
+                        </div>
                         <div className="clip-bottom">
-                          {clip.transcript ? (
+                          {clip.transcript && (
                             <details className="transcript-details">
                               <summary>Read transcript</summary>
                               <p>{clip.transcript}</p>
                             </details>
-                          ) : (
-                            <span>Environmental audio · no speech transcript</span>
                           )}
+                          <details className="metadata-details">
+                            <summary>Inspect metadata</summary>
+                            <dl>
+                              <dt>Speaker</dt>
+                              <dd>{clip.speaker_id || 'Unknown / not applicable'}</dd>
+                              <dt>Source split</dt>
+                              <dd>{clip.source_split}</dd>
+                              <dt>Split group</dt>
+                              <dd>{clip.split_group}</dd>
+                              <dt>License</dt>
+                              <dd>{clip.license}</dd>
+                              <dt>Transcript</dt>
+                              <dd>
+                                {clip.transcript ? 'Source annotation' : 'Unavailable / non-speech'}
+                              </dd>
+                              <dt>Silence</dt>
+                              <dd>
+                                {(clip.silence_ratio * 100).toFixed(1)}% of 20ms frames below −40
+                                dBFS
+                              </dd>
+                              <dt>Clipping</dt>
+                              <dd>
+                                {(clip.clipping_ratio * 100).toFixed(3)}% near-full-scale samples
+                              </dd>
+                              <dt>Audio SHA-256</dt>
+                              <dd className="hash-value">{clip.content_hash}</dd>
+                            </dl>
+                          </details>
                           {clip.matches && (
                             <details className="match-details">
-                              <summary>Why this match?</summary>
+                              <summary>Retrieval evidence</summary>
                               <div>
-                                {Object.entries(clip.matches).map(([name, match]) => (
-                                  <p key={name}>
-                                    {name === 'audio' ? 'Acoustic' : 'Transcript'} rank #
+                                {Object.entries(clip.matches).map(([space, match]) => (
+                                  <p key={space}>
+                                    {space === 'audio' ? 'Acoustic' : 'Transcript'} rank #
                                     {match.rank} · cosine {match.similarity.toFixed(3)}
                                   </p>
                                 ))}
-                                <small>Similarity scores are not probabilities.</small>
+                                <small>Similarity is not confidence.</small>
                               </div>
                             </details>
                           )}
@@ -520,52 +792,33 @@ function App() {
                     <button
                       className="waveform-button"
                       onClick={() => play(clip)}
-                      aria-label={`Preview ${clip.title}`}
+                      aria-label={`Preview ${clip.id}`}
                     >
                       <Waveform peaks={clip.peaks} />
-                      <span>{duration(clip.duration)}</span>
                     </button>
-                    <a
-                      className={`source-label ${clip.kind}`}
-                      href={clip.source_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={`${clip.source} · ${clip.license}`}
-                    >
-                      {clip.source}
-                      <ExternalLink size={11} />
-                    </a>
+                    <div className="clip-properties">
+                      <strong>{time(clip.duration)}</strong>
+                      <span>
+                        {clip.sample_rate / 1000} kHz ·{' '}
+                        {clip.channels === 1 ? 'mono' : `${clip.channels} channels`}
+                      </span>
+                      <span>
+                        {clip.encoding} · {clip.language || 'Non-speech'}
+                      </span>
+                    </div>
                     <div className="row-actions">
                       <button
                         className="similar-button"
+                        aria-label="Find similar"
                         disabled={!health.ready}
                         onClick={() => {
                           setSimilar(clip);
-                          setQuery('');
                           setDraft('');
-                          setSavedOnly(false);
+                          setQuery('');
                         }}
-                        title="Find acoustically similar clips"
                       >
                         <Sparkles size={15} />
                         <span>Find similar</span>
-                      </button>
-                      <button
-                        className={`save-button ${saved.includes(clip.id) ? 'is-saved' : ''}`}
-                        aria-label={`${saved.includes(clip.id) ? 'Unsave' : 'Save'} ${clip.title}`}
-                        aria-pressed={saved.includes(clip.id)}
-                        onClick={() =>
-                          setSaved((previous) =>
-                            previous.includes(clip.id)
-                              ? previous.filter((id) => id !== clip.id)
-                              : [...previous, clip.id],
-                          )
-                        }
-                      >
-                        <Bookmark
-                          size={17}
-                          fill={saved.includes(clip.id) ? 'currentColor' : 'none'}
-                        />
                       </button>
                     </div>
                   </article>
@@ -574,25 +827,22 @@ function App() {
             ) : (
               !error && (
                 <div className="empty">
-                  <Radio size={30} />
-                  <h3>{savedOnly ? 'Keep something worth hearing.' : 'No clips in this view.'}</h3>
+                  <Search size={30} />
+                  <h3>No clips meet these requirements.</h3>
                   <p>
-                    {savedOnly
-                      ? 'Bookmark a clip to find it here later.'
-                      : 'Try another audio type or reset your search.'}
+                    Try a wider duration range or remove a metadata filter. Unknown emotion does not
+                    imply neutral emotion.
                   </p>
-                  <button onClick={reset}>
-                    Explore the collection <ArrowUpRight size={15} />
+                  <button onClick={() => setFilters({})}>
+                    Clear metadata filters
+                    <ArrowUpRight size={15} />
                   </button>
                 </div>
               )
             )}
             <footer className="library-footer">
-              <span>
-                <span className="dot" />
-                Real audio. Open datasets. Endless curiosity.
-              </span>
-              <span>LibriSpeech + ESC-50 · Attribution in source links</span>
+              <span>Source annotations and measured properties remain distinct.</span>
+              <span>LibriSpeech · ESC-50 · RAVDESS · Review source licenses before training.</span>
             </footer>
           </section>
         </div>
@@ -603,7 +853,9 @@ function App() {
             <AudioLines size={22} />
           </div>
           <div className="player-title">
-            <small>NOW LISTENING · {selected.source}</small>
+            <small>
+              PREVIEW · {selected.source} · {time(selected.duration)}
+            </small>
             <strong>{selected.title}</strong>
           </div>
           <audio
@@ -615,9 +867,7 @@ function App() {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
-            onError={() =>
-              setError('This clip could not be played. Check the audio files and try again.')
-            }
+            onError={() => setError('This audio could not be played. Check the local files.')}
           />
           <button
             className="player-close"
@@ -631,10 +881,28 @@ function App() {
           </button>
         </section>
       )}
+      {collectionDialog && (
+        <CollectionDialog
+          selection={collectionDialog.ids}
+          existing={collectionDialog.existing}
+          snapshot={
+            activeCollection && collectionDialog.existing ? activeCollection.snapshot : snapshot
+          }
+          onClose={() => setCollectionDialog(null)}
+          onSave={saveCollection}
+        />
+      )}
+      {exporting && (
+        <ExportDialog
+          clips={pickedClips}
+          snapshot={snapshot}
+          name={activeCollection?.name || 'audio-selection'}
+          onClose={() => setExporting(false)}
+        />
+      )}
     </div>
   );
 }
-
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

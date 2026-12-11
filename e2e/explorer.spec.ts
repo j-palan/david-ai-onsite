@@ -1,15 +1,80 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('Search engine ready')).toBeVisible({ timeout: 60000 });
-  await expect(page.locator('.clip-row')).toHaveCount(72);
+  await expect(page.locator('.clip-row')).toHaveCount(112);
 });
 
-test('search, play, save and follow a sound', async ({ page }) => {
+test('source emotion filters distinguish annotated anger from unlabelled data', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Angry speech · annotated' }).click();
+  await expect(page.locator('.clip-row')).toHaveCount(4);
+  await expect(page.locator('.emotion-tag')).toHaveCount(4);
+  await page.getByRole('spinbutton', { name: 'Min duration (s)' }).fill('100');
+  await expect(page.getByText('No clips meet these requirements.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear metadata filters' }).click();
+  await expect(page.locator('.clip-row')).toHaveCount(112);
+  await page.getByLabel('Emotion · source label').selectOption('unknown');
+  await expect(page.locator('.clip-row')).toHaveCount(80);
+  await expect(page.locator('.emotion-tag')).toHaveCount(0);
+});
+
+test('duration curation, named collection persistence, and portable manifest export', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: '10–15 second speech' }).click();
+  await expect(page.getByRole('status', { name: 'Loading clips' })).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const count = await page.locator('.clip-row').count();
+      return count > 0 && count <= 8;
+    })
+    .toBeTruthy();
+  await expect(page.locator('.clip-row').first()).toBeVisible();
+  const count = await page.locator('.clip-row').count();
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThanOrEqual(8);
+  await page.getByRole('button', { name: `Select ${count} results`, exact: true }).click();
+  await page.getByRole('button', { name: 'Save collection', exact: true }).click();
+  await page
+    .getByRole('textbox', { name: 'Collection name' })
+    .fill('Ten second training candidates');
+  await page.getByRole('button', { name: 'Create collection', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Ten second training candidates', exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.clip-row')).toHaveCount(112);
+  await page
+    .getByRole('button', { name: 'Open collection Ten second training candidates', exact: true })
+    .click();
+  await expect(page.locator('.clip-row')).toHaveCount(count);
+  await page.getByRole('button', { name: 'Export dataset', exact: true }).click();
+  await page.getByLabel('Export format').selectOption('jsonl');
+  await page.getByLabel('Assign train / validation / test splits').check();
+  const downloadEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download dataset', exact: true }).click();
+  const download = await downloadEvent;
+  const rows = (await readFile((await download.path())!, 'utf8'))
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  expect(rows).toHaveLength(count);
+  for (const row of rows) {
+    expect(row.duration).toBeGreaterThanOrEqual(10);
+    expect(row.duration).toBeLessThanOrEqual(15);
+    expect(row.source_content_hash).toHaveLength(64);
+    expect(['train', 'validation', 'test']).toContain(row.split);
+    expect(row.audio_path).toMatch(/^audio\//);
+  }
+});
+
+test('audio search, playback and filtered audio-to-audio retrieval', async ({ page }) => {
   await page.getByRole('button', { name: 'A dog barking', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
   await expect(page.locator('.clip-row').first().getByRole('heading')).toHaveText('Dog');
   await page
     .locator('.clip-row')
@@ -17,52 +82,42 @@ test('search, play, save and follow a sound', async ({ page }) => {
     .getByRole('button', { name: 'Play Dog', exact: true })
     .click();
   const audio = page.locator('audio');
-  await expect(audio).toBeVisible();
   await expect
-    .poll(() => audio.evaluate((element: HTMLAudioElement) => element.currentTime))
+    .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
     .toBeGreaterThan(0);
-  await page
-    .locator('.clip-row')
-    .first()
-    .getByRole('button', { name: 'Save Dog', exact: true })
-    .click();
-  await expect(
-    page.locator('.clip-row').first().getByRole('button', { name: 'Unsave Dog', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  const sourceId = await audio.getAttribute('src');
+  const source = await audio.getAttribute('src');
+  await page.getByLabel('Audio type', { exact: true }).selectOption('sound');
   await page.locator('.clip-row').first().getByRole('button', { name: 'Find similar' }).click();
-  await expect(page.getByRole('heading', { name: 'Follow the sound' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Acoustically similar' })).toBeVisible();
   await expect(page.locator('.clip-row').first().getByRole('heading')).toHaveText('Dog');
-  expect(await audio.getAttribute('src')).toEqual(sourceId);
-  await page.getByRole('button', { name: 'Saved clips' }).click();
-  await expect(page.locator('.clip-row')).toHaveCount(1);
-  await page.reload();
-  await page.getByRole('button', { name: 'Saved clips' }).click();
-  await expect(page.locator('.clip-row')).toHaveCount(1);
-});
-
-test('combined sound search, transcript search, and filters', async ({ page }) => {
-  await page.getByRole('textbox', { name: 'Describe the audio' }).fill('a dog barking');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page.locator('.clip-row').first().getByRole('heading')).toHaveText('Dog');
-  await page.getByRole('button', { name: 'Speech', exact: true }).click();
-  await page
-    .getByRole('textbox', { name: 'Describe the audio' })
-    .fill('a merchant with three daughters');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page.locator('.clip-row').first().getByRole('heading')).toContainText(
-    'merchant who had three daughters',
-  );
-  await page.getByRole('combobox', { name: 'Filter audio type' }).selectOption('sound');
-  await expect(page.getByText('No clips in this view.')).toBeVisible();
-  await page.getByRole('button', { name: 'Reset view' }).click();
-  await expect(page.locator('.clip-row')).toHaveCount(72);
+  expect(await audio.getAttribute('src')).toEqual(source);
+  await page.getByRole('button', { name: 'Explore data' }).click();
   await page.keyboard.press('/');
-  await expect(page.getByRole('textbox')).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Describe the audio' })).toBeFocused();
 });
 
-test('desktop accessibility and screenshot', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test('export transformations have explicit validation and accessible dialogs', async ({ page }) => {
+  await page.getByRole('button', { name: 'Angry speech · annotated' }).click();
+  await expect(page.locator('.clip-row')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Select 4 results', exact: true }).click();
+  await page.getByRole('button', { name: 'Export dataset', exact: true }).click();
+  await page.getByRole('spinbutton', { name: 'Exact duration (s)' }).fill('10');
+  await expect(page.getByRole('button', { name: 'Download dataset', exact: true })).toBeDisabled();
+  await expect(page.getByRole('alert')).toContainText('shorter than 10s');
+  const violations = (
+    await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  ).violations;
+  expect(
+    violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.failureSummary) })),
+  ).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Export dataset', exact: true })).toBeFocused();
+});
+
+test('desktop metadata controls and accessibility', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.getByText('Quality and format options', { exact: true }).click();
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();
@@ -72,10 +127,11 @@ test('desktop accessibility and screenshot', async ({ page }) => {
       nodes: v.nodes.map((n) => ({ target: n.target, message: n.failureSummary })),
     })),
   ).toEqual([]);
+  await page.getByText('Quality and format options', { exact: true }).click();
   await page.screenshot({ path: 'test-results/desktop.png', fullPage: false });
 });
 
-test('mobile and landscape stay within viewport with reduced motion', async ({ page }) => {
+test('mobile curation and landscape remain within viewport', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const size of [
     { width: 375, height: 812 },
