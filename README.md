@@ -13,7 +13,7 @@ make ingest       # build the vector index; stop the API first
 make serve        # production frontend and API on one port
 ```
 
-Open **http://127.0.0.1:8000**. Wait for “Search engine ready”; metadata filtering, playback, and export remain available while models warm up. This workspace already has the data and index, so only `make serve` is needed when restarting it. Stop an existing API on port 8000 first.
+Open **http://127.0.0.1:8000**. The header shows “Ready” when search models have loaded; metadata filtering, playback, and export remain available while they warm up. This workspace already has the data and index, so only `make serve` is needed when restarting it. Stop an existing API on port 8000 first.
 
 Development: run `make api` and `make dev` in separate terminals, then open **http://localhost:5173**. Vite proxies `/api` to port 8000. Interactive API documentation: **http://127.0.0.1:8000/docs**.
 
@@ -25,9 +25,9 @@ If you see **Index unavailable**, finish `make data` and `make ingest`, then res
 2. **Optionally rank by meaning or sound.** Transcript search uses MiniLM; acoustic search uses CLAP against actual waveforms. Combined search merges both. “Find similar” uses an existing audio vector and excludes its source clip.
 3. **Inspect.** Read transcripts, preview waveforms, inspect provenance and licenses, and compare result distributions. Emotion labels explicitly show source annotation and acted delivery. Unknown emotion is not neutral.
 4. **Select and collect.** Select individual clips or all current results. Selection can span searches. Named collections preserve fixed clip IDs and a selection snapshot in browser local storage. Existing bookmarks migrate to a “Saved clips” collection.
-5. **Export.** Download CSV/JSONL manifests or a ZIP containing audio, a JSONL manifest, selection metadata, and attribution. Optional ZIP transforms produce mono, resampled PCM16 WAV, or exact-length crops from the beginning of recordings. Short clips are rejected rather than padded.
+5. **Export.** Download CSV/JSONL manifests or a ZIP containing audio, a JSONL manifest, selection metadata, and attribution. ZIP exports preserve full recordings by default. Optional audio-format settings support mono conversion and resampled PCM16 WAV.
 
-Try “10–15 second speech”, “Angry speech · annotated”, or acoustic search for “a dog barking”. A structured emotion filter selects supplied labels; a free-text emotion query remains an unvalidated embedding search, not a verified emotion detector.
+Use the Duration filter for 10–15 second clips, choose “angry” in the Emotion filter, or use Acoustic search for “a dog barking”. A structured emotion filter selects supplied labels; a free-text emotion query remains an unvalidated embedding search, not a verified emotion detector.
 
 The interface distinguishes matching metadata from ranked results. Semantic search defaults to the top 50 eligible candidates; selection applies to the displayed results, not every clip that passed the filters. Result summaries describe returned rows. Selections can include clips from earlier views; their IDs are authoritative, and the saved snapshot records the active query/filter state at save time.
 
@@ -49,9 +49,7 @@ RAVDESS labels describe actors' instructed recording conditions. They do not est
 
 Silence is the fraction of approximately 20ms frames whose RMS is below −40 dBFS. Clipping is the proportion of samples with absolute amplitude ≥0.999 full scale. These are heuristic measurements, not SNR, perceptual quality, or proof of recording defects; pauses may be desirable data.
 
-Exports preserve original rate, channels, duration, file hash, source split, and source transcript where needed. Transformed audio has its own measured properties and SHA-256. Crop timestamps are explicit. A cropped utterance's transcript is cleared because word alignment is unavailable; the complete text is retained as `source_transcript`. Emotion/category annotations retain `annotation_scope: source_recording`.
-
-Optional 80/10/10 train/validation/test assignment uses a stable hash of the seed and known speaker ID, falling back to the source recording ID. This keeps each known speaker/source group in one split. Original source splits remain separate. Small selections may not populate all splits; the assignment does not guarantee exact proportions or detect unlabelled speaker identity or cross-dataset duplicates. Audio hashes enable additional duplicate checks downstream.
+Exports preserve original duration, transcript, source split, file hash, and provenance. Optional format conversion records both original and output sample rates and channels, recomputes waveform measurements, and hashes the output. Duration-changing exports and automatic train/validation/test assignment have been removed. The existing `source_split` and speaker/source grouping metadata remain available for downstream dataset preparation.
 
 ZIP manifests use relative `audio/` paths. Manifest-only exports include relative paths plus original API audio URLs; they do not contain or transform audio. Audio transformations require ZIP format. Each export includes explicit selected IDs, the query/filter snapshot, model/index versions, and a content fingerprint. Manifests are portable and exports retain source restrictions. Local exports are limited to 2,000 clips and 500 MB of source audio per request.
 
@@ -80,7 +78,7 @@ make test-browser            # run while the app is listening on port 8000
 make eval                    # same running app; saves evals/results.json
 ```
 
-Backend tests exercise pre-ranking filters, unknown emotion, validation, actual resampling/cropping, grouping, portable ZIP manifests, and retrieval contracts. Browser tests cover metadata filtering, collections across reloads, manifest downloads, playback, audio search, dialog behavior, responsive layouts, and accessibility rules.
+Backend tests exercise pre-ranking filters, unknown emotion, validation, full-length resampling, source metadata preservation, portable ZIP manifests, removed-option rejection, and retrieval contracts. Browser tests cover metadata filtering, collections across reloads, manifest downloads, playback, audio search, dialog behavior, responsive layouts, and accessibility rules.
 
 The retrieval evaluator uses fixed judgments and real HTTP requests for transcript-only, acoustic, combined, and RRF search. It reports Recall@5, nDCG@5, success@1, per-query results, and observed sequential request latency. `evals/corpus.json` pins the current 112-clip corpus; the original speech/sound judgments are unchanged, with new audio acting as additional distractors. See [evals/README.md](evals/README.md).
 
@@ -89,3 +87,7 @@ The retrieval evaluator uses fixed judgments and real HTTP requests for transcri
 This is a curated demo, not a production training corpus. Audio emotion classification, microphone/upload ingestion, conversational data, SNR estimation, arbitrary segment selection, word alignment, and calibrated no-match decisions are not implemented. Similar voices or sounds do not imply similar spoken meaning. Named collections stay in the current browser; export them to share or preserve them. Semantic and metadata claims remain distinct.
 
 For scale: move to Qdrant server and object storage, add persistent shared collections and background ingestion, and broaden relevance judgments and annotation review. Exact-phrase lexical retrieval and time-aligned long-recording segments are useful next improvements.
+
+## Interface
+
+The explorer uses a compact table with search and common filters above it. Click a clip title to open its transcript, waveform, source metadata, and retrieval evidence in a detail drawer. Duration sorts directly from the column header. Advanced filters stay behind “More filters”; selection actions appear only after choosing clips. Collections and source datasets remain in the left navigation. The local fonts are bundled with their open licenses.
