@@ -1,5 +1,5 @@
 [project]
-name = "resonance"
+name = "cadence"
 version = "0.1.0"
 description = "Semantic audio dataset explorer"
 requires-python = ">=3.11,<3.14"

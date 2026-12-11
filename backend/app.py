@@ -71,7 +71,7 @@ async def lifespan(app):
         app.state.client.close()
 
 
-app = FastAPI(title="Resonance", lifespan=lifespan)
+app = FastAPI(title="Cadence", lifespan=lifespan)
 app.include_router(export_router)
 
 

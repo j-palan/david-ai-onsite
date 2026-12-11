@@ -140,7 +140,7 @@ def export(options: ExportRequest, request: Request):
                 archive.writestr("selection.json", json.dumps(snapshot, indent=2))
                 archive.writestr(
                     "README.txt",
-                    "Audio dataset export from Resonance.\n"
+                    "Audio dataset export from Cadence.\n"
                     "Manifest paths are relative to this archive. Source annotations describe original recordings.\n"
                     "Preserve attribution and review source licenses before use.\n"
                     "Original durations, transcripts, and source split metadata are preserved.\n",

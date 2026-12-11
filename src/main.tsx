@@ -102,9 +102,9 @@ function App() {
   return (
     <div className={`app-shell ${selected ? 'has-player' : ''}`}>
       <header className="app-header">
-        <button className="brand" onClick={data.reset} aria-label="Resonance home">
+        <button className="brand" onClick={data.reset} aria-label="Cadence home">
           <AudioLines size={24} />
-          <span>resonance</span>
+          <span>cadence</span>
         </button>
         <span className="header-divider" />
         <span className="workspace-label">Audio datasets</span>

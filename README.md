@@ -1,4 +1,4 @@
-# Resonance
+# Cadence
 
 A local audio dataset curation workspace for engineers. Find clips by content and metadata, inspect annotations, build named collections, and export reproducible training or evaluation data.
 
