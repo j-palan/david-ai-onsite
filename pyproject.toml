@@ -1,0 +1,17 @@
+[project]
+name = "resonance"
+version = "0.1.0"
+description = "Semantic audio dataset explorer"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "qdrant-client>=1.13,<2",
+  "transformers>=4.48,<5", "sentence-transformers>=3.4,<6",
+  "torch>=2.6,<3", "soundfile>=0.13,<1", "scipy>=1.15,<2",
+  "httpx>=0.28,<1", "numpy>=2,<3"
+]
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+[tool.ruff]
+line-length = 110
+[tool.pytest.ini_options]
+pythonpath = ["."]
