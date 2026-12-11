@@ -1,0 +1,2072 @@
+{
+  "created_at": "2026-12-11T21:37:00.836585+00:00",
+  "models": {
+    "text": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "audio": "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a"
+  },
+  "corpus_sha256": "4ca3ba83d2898540be26e8152b63d2b9fd8d4a66d0a23efba0d02ae7129b8632",
+  "summary": [
+    {
+      "split": "dev",
+      "task": "sound",
+      "strategy": "audio",
+      "queries": 8,
+      "recall_at_5": 0.9688,
+      "ndcg_at_5": 0.9735,
+      "success_at_1": 1,
+      "p95_ms": 16
+    },
+    {
+      "split": "dev",
+      "task": "sound",
+      "strategy": "combined",
+      "queries": 8,
+      "recall_at_5": 0.9375,
+      "ndcg_at_5": 0.9106,
+      "success_at_1": 0.875,
+      "p95_ms": 1
+    },
+    {
+      "split": "dev",
+      "task": "sound",
+      "strategy": "rrf",
+      "queries": 8,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0,
+      "p95_ms": 1
+    },
+    {
+      "split": "dev",
+      "task": "sound",
+      "strategy": "transcript",
+      "queries": 8,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0,
+      "p95_ms": 5
+    },
+    {
+      "split": "dev",
+      "task": "speech",
+      "strategy": "audio",
+      "queries": 4,
+      "recall_at_5": 0.25,
+      "ndcg_at_5": 0.1077,
+      "success_at_1": 0,
+      "p95_ms": 15
+    },
+    {
+      "split": "dev",
+      "task": "speech",
+      "strategy": "combined",
+      "queries": 4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1,
+      "p95_ms": 1
+    },
+    {
+      "split": "dev",
+      "task": "speech",
+      "strategy": "rrf",
+      "queries": 4,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.4077,
+      "success_at_1": 0.25,
+      "p95_ms": 1
+    },
+    {
+      "split": "dev",
+      "task": "speech",
+      "strategy": "transcript",
+      "queries": 4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1,
+      "p95_ms": 5
+    },
+    {
+      "split": "test",
+      "task": "audio-example",
+      "strategy": "audio",
+      "queries": 8,
+      "recall_at_5": 0.9583,
+      "ndcg_at_5": 0.9707,
+      "success_at_1": 1,
+      "p95_ms": 1
+    },
+    {
+      "split": "test",
+      "task": "sound",
+      "strategy": "audio",
+      "queries": 8,
+      "recall_at_5": 0.9062,
+      "ndcg_at_5": 0.9058,
+      "success_at_1": 0.875,
+      "p95_ms": 16
+    },
+    {
+      "split": "test",
+      "task": "sound",
+      "strategy": "combined",
+      "queries": 8,
+      "recall_at_5": 0.9062,
+      "ndcg_at_5": 0.8862,
+      "success_at_1": 0.875,
+      "p95_ms": 1
+    },
+    {
+      "split": "test",
+      "task": "sound",
+      "strategy": "rrf",
+      "queries": 8,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0,
+      "p95_ms": 1
+    },
+    {
+      "split": "test",
+      "task": "sound",
+      "strategy": "transcript",
+      "queries": 8,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0,
+      "p95_ms": 5
+    },
+    {
+      "split": "test",
+      "task": "speech",
+      "strategy": "audio",
+      "queries": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0,
+      "p95_ms": 15
+    },
+    {
+      "split": "test",
+      "task": "speech",
+      "strategy": "combined",
+      "queries": 4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1,
+      "p95_ms": 1
+    },
+    {
+      "split": "test",
+      "task": "speech",
+      "strategy": "rrf",
+      "queries": 4,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.375,
+      "success_at_1": 0.25,
+      "p95_ms": 1
+    },
+    {
+      "split": "test",
+      "task": "speech",
+      "strategy": "transcript",
+      "queries": 4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1,
+      "p95_ms": 6
+    }
+  ],
+  "queries": [
+    {
+      "id": "dev-dog",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "A dog barking",
+      "top_5": [
+        "libri-84-121123-0003",
+        "libri-84-121123-0006",
+        "libri-1673-143396-0017",
+        "libri-84-121123-0000",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-dog",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "A dog barking",
+      "top_5": [
+        "esc-1-100032-A-0",
+        "esc-1-110389-A-0",
+        "esc-1-30344-A-0",
+        "esc-1-30226-A-0",
+        "esc-1-13613-A-37"
+      ],
+      "elapsed_ms": 16,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-dog",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "A dog barking",
+      "top_5": [
+        "esc-1-100032-A-0",
+        "esc-1-110389-A-0",
+        "esc-1-30344-A-0",
+        "libri-84-121123-0003",
+        "esc-1-30226-A-0"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.9828920819566879,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-dog",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "A dog barking",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-7976-110124-0004",
+        "libri-777-126732-0003",
+        "libri-1673-143396-0017",
+        "libri-2086-149220-0005"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-dog",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "A canine yapping repeatedly",
+      "top_5": [
+        "libri-1988-147956-0005",
+        "libri-84-121123-0003",
+        "libri-2277-149896-0005",
+        "libri-1988-147956-0002",
+        "libri-84-121123-0001"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-dog",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "A canine yapping repeatedly",
+      "top_5": [
+        "esc-1-30344-A-0",
+        "esc-1-100032-A-0",
+        "esc-1-30226-A-0",
+        "esc-1-110389-A-0",
+        "esc-1-13613-A-37"
+      ],
+      "elapsed_ms": 15,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-dog",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "A canine yapping repeatedly",
+      "top_5": [
+        "esc-1-30344-A-0",
+        "esc-1-100032-A-0",
+        "esc-1-30226-A-0",
+        "libri-1988-147956-0005",
+        "esc-1-110389-A-0"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.9828920819566879,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-dog",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "A canine yapping repeatedly",
+      "top_5": [
+        "libri-1988-147956-0005",
+        "libri-84-121123-0000",
+        "libri-7976-110124-0004",
+        "libri-1988-147956-0002",
+        "libri-1988-147956-0006"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-coughing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "Someone coughing",
+      "top_5": [
+        "libri-2035-147960-0003",
+        "libri-7976-110124-0004",
+        "libri-777-126732-0003",
+        "libri-84-121123-0006",
+        "libri-2277-149896-0005"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-coughing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "Someone coughing",
+      "top_5": [
+        "esc-1-30830-A-24",
+        "esc-1-52266-A-24",
+        "esc-1-19111-A-24",
+        "esc-1-19118-A-24",
+        "esc-1-223162-A-25"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-coughing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "Someone coughing",
+      "top_5": [
+        "esc-1-30830-A-24",
+        "esc-1-52266-A-24",
+        "esc-1-19111-A-24",
+        "esc-1-19118-A-24",
+        "libri-2035-147960-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-coughing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "Someone coughing",
+      "top_5": [
+        "libri-84-121123-0006",
+        "libri-84-121123-0003",
+        "libri-84-121123-0000",
+        "libri-84-121123-0004",
+        "libri-1673-143396-0017"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-coughing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "A person clearing their chest with a cough",
+      "top_5": [
+        "libri-777-126732-0003",
+        "libri-84-121123-0004",
+        "libri-84-121123-0006",
+        "libri-1673-143396-0017",
+        "libri-2035-147960-0003"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-coughing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "A person clearing their chest with a cough",
+      "top_5": [
+        "esc-1-30830-A-24",
+        "esc-1-19118-A-24",
+        "esc-1-19111-A-24",
+        "esc-1-52266-A-24",
+        "esc-1-223162-A-25"
+      ],
+      "elapsed_ms": 16,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-coughing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "A person clearing their chest with a cough",
+      "top_5": [
+        "esc-1-30830-A-24",
+        "esc-1-19118-A-24",
+        "esc-1-19111-A-24",
+        "esc-1-52266-A-24",
+        "libri-777-126732-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-coughing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "A person clearing their chest with a cough",
+      "top_5": [
+        "libri-84-121123-0006",
+        "libri-84-121123-0004",
+        "libri-84-121123-0003",
+        "libri-777-126732-0003",
+        "libri-84-121123-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-rain",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "Rain falling",
+      "top_5": [
+        "libri-2035-147960-0003",
+        "libri-84-121123-0001",
+        "libri-1988-147956-0004",
+        "libri-777-126732-0004",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-rain",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "Rain falling",
+      "top_5": [
+        "esc-1-21189-A-10",
+        "esc-1-17367-A-10",
+        "esc-1-29561-A-10",
+        "esc-1-26222-A-10",
+        "esc-1-53501-A-32"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-rain",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "Rain falling",
+      "top_5": [
+        "libri-2035-147960-0003",
+        "esc-1-21189-A-10",
+        "esc-1-17367-A-10",
+        "esc-1-29561-A-10",
+        "esc-1-26222-A-10"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.7606395682357036,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-rain",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "Rain falling",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-84-121123-0006",
+        "libri-84-121123-0003",
+        "libri-777-126732-0004",
+        "libri-1988-147956-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-rain",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "Steady rainfall hitting a surface",
+      "top_5": [
+        "libri-2035-147960-0003",
+        "libri-7976-110124-0001",
+        "libri-1988-147956-0002",
+        "libri-84-121123-0001",
+        "libri-2277-149896-0005"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-rain",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "Steady rainfall hitting a surface",
+      "top_5": [
+        "esc-1-21189-A-10",
+        "esc-1-26222-A-10",
+        "esc-1-17367-A-10",
+        "esc-1-29561-A-10",
+        "esc-1-13613-A-37"
+      ],
+      "elapsed_ms": 15,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-rain",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "Steady rainfall hitting a surface",
+      "top_5": [
+        "esc-1-21189-A-10",
+        "esc-1-26222-A-10",
+        "libri-2035-147960-0003",
+        "esc-1-17367-A-10",
+        "esc-1-29561-A-10"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.9558295932317544,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-rain",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "Steady rainfall hitting a surface",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-1988-147956-0002",
+        "libri-7976-110124-0001",
+        "libri-84-121123-0003",
+        "libri-777-126732-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-footsteps",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "Footsteps",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-84-121123-0000",
+        "libri-2035-147960-0004",
+        "libri-7976-110124-0003",
+        "libri-1988-147956-0004"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-footsteps",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "Footsteps",
+      "top_5": [
+        "esc-1-155858-A-25",
+        "esc-2-209471-A-25",
+        "esc-1-223162-A-25",
+        "esc-1-52266-A-24",
+        "esc-1-19111-A-24"
+      ],
+      "elapsed_ms": 15,
+      "recall_at_5": 0.75,
+      "ndcg_at_5": 0.8318724637288826,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-footsteps",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "Footsteps",
+      "top_5": [
+        "esc-1-155858-A-25",
+        "libri-84-121123-0001",
+        "esc-2-209471-A-25",
+        "esc-1-223162-A-25",
+        "libri-84-121123-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.75,
+      "ndcg_at_5": 0.75369761125927,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-footsteps",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "Footsteps",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-84-121123-0001",
+        "libri-84-121123-0003",
+        "libri-7976-110124-0003",
+        "libri-777-126732-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-footsteps",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "A person walking with audible steps",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-2277-149896-0002",
+        "libri-84-121123-0000",
+        "libri-7976-110124-0003",
+        "libri-777-126732-0003"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-footsteps",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "A person walking with audible steps",
+      "top_5": [
+        "esc-1-155858-A-25",
+        "esc-2-209471-A-25",
+        "esc-1-223162-A-25",
+        "esc-1-30830-A-24",
+        "esc-1-101336-A-30"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 0.75,
+      "ndcg_at_5": 0.8318724637288826,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-footsteps",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "A person walking with audible steps",
+      "top_5": [
+        "esc-1-155858-A-25",
+        "libri-84-121123-0001",
+        "esc-2-209471-A-25",
+        "esc-1-223162-A-25",
+        "libri-2277-149896-0002"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.75,
+      "ndcg_at_5": 0.75369761125927,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-footsteps",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "A person walking with audible steps",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-777-126732-0003",
+        "libri-84-121123-0006",
+        "libri-84-121123-0003",
+        "libri-84-121123-0001"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-clock_alarm",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "An alarm clock ringing",
+      "top_5": [
+        "libri-7976-110124-0004",
+        "libri-84-121123-0001",
+        "libri-1988-147956-0003",
+        "libri-1673-143396-0017",
+        "libri-84-121123-0006"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-clock_alarm",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "An alarm clock ringing",
+      "top_5": [
+        "esc-1-13613-A-37",
+        "esc-1-14262-A-37",
+        "esc-1-34853-A-37",
+        "esc-1-67033-A-37",
+        "esc-1-155858-A-25"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-clock_alarm",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "An alarm clock ringing",
+      "top_5": [
+        "esc-1-13613-A-37",
+        "esc-1-14262-A-37",
+        "esc-1-34853-A-37",
+        "esc-1-67033-A-37",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-clock_alarm",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "An alarm clock ringing",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-84-121123-0000",
+        "libri-1988-147956-0003",
+        "libri-777-126732-0000",
+        "libri-84-121123-0006"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-clock_alarm",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "A clock beeping to wake someone up",
+      "top_5": [
+        "libri-7976-110124-0004",
+        "libri-2086-149220-0005",
+        "libri-84-121123-0001",
+        "libri-84-121123-0003",
+        "libri-84-121123-0000"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-clock_alarm",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "A clock beeping to wake someone up",
+      "top_5": [
+        "esc-1-14262-A-37",
+        "esc-1-34853-A-37",
+        "esc-1-67033-A-37",
+        "esc-1-13613-A-37",
+        "esc-1-100032-A-0"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-clock_alarm",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "A clock beeping to wake someone up",
+      "top_5": [
+        "esc-1-14262-A-37",
+        "esc-1-34853-A-37",
+        "esc-1-67033-A-37",
+        "esc-1-13613-A-37",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-clock_alarm",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "A clock beeping to wake someone up",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-84-121123-0003",
+        "libri-7976-110124-0001",
+        "libri-84-121123-0001",
+        "libri-1988-147956-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-chirping_birds",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "Birds chirping",
+      "top_5": [
+        "libri-2086-149220-0005",
+        "libri-84-121123-0001",
+        "libri-2035-147960-0003",
+        "libri-1988-147956-0004",
+        "libri-777-126732-0003"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-chirping_birds",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "Birds chirping",
+      "top_5": [
+        "esc-1-38559-A-14",
+        "esc-1-34495-A-14",
+        "esc-1-100038-A-14",
+        "esc-1-34497-A-14",
+        "esc-1-53501-A-32"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-chirping_birds",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "Birds chirping",
+      "top_5": [
+        "esc-1-38559-A-14",
+        "esc-1-34495-A-14",
+        "esc-1-100038-A-14",
+        "esc-1-34497-A-14",
+        "libri-2086-149220-0005"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-chirping_birds",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "Birds chirping",
+      "top_5": [
+        "libri-2035-147960-0004",
+        "libri-84-121123-0001",
+        "libri-777-126732-0003",
+        "libri-777-126732-0001",
+        "libri-84-121123-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-chirping_birds",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "Little birds singing outside",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-2086-149220-0005",
+        "libri-84-121123-0006",
+        "libri-1673-143396-0015",
+        "libri-2035-147960-0003"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-chirping_birds",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "Little birds singing outside",
+      "top_5": [
+        "esc-1-38559-A-14",
+        "esc-1-100038-A-14",
+        "esc-1-34495-A-14",
+        "esc-1-34497-A-14",
+        "esc-1-53501-A-32"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-chirping_birds",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "Little birds singing outside",
+      "top_5": [
+        "esc-1-38559-A-14",
+        "esc-1-100038-A-14",
+        "esc-1-34495-A-14",
+        "esc-1-34497-A-14",
+        "libri-84-121123-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-chirping_birds",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "Little birds singing outside",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-84-121123-0006",
+        "libri-2035-147960-0004",
+        "libri-777-126732-0003",
+        "libri-2035-147960-0001"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-door_wood_knock",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "Someone knocking on a wooden door",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-7976-110124-0003",
+        "libri-7976-110124-0004",
+        "libri-2277-149896-0002",
+        "libri-84-121123-0003"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-door_wood_knock",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "Someone knocking on a wooden door",
+      "top_5": [
+        "esc-1-101336-A-30",
+        "esc-1-26188-A-30",
+        "esc-1-223162-A-25",
+        "esc-1-103995-A-30",
+        "esc-1-103999-A-30"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.9558295932317544,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-door_wood_knock",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "Someone knocking on a wooden door",
+      "top_5": [
+        "esc-1-101336-A-30",
+        "esc-1-26188-A-30",
+        "libri-84-121123-0001",
+        "esc-1-223162-A-25",
+        "esc-1-103995-A-30"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.75,
+      "ndcg_at_5": 0.787702056960637,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-door_wood_knock",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "Someone knocking on a wooden door",
+      "top_5": [
+        "libri-7976-110124-0003",
+        "libri-84-121123-0001",
+        "libri-84-121123-0003",
+        "libri-84-121123-0000",
+        "libri-84-121123-0006"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-door_wood_knock",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "A few raps against a door",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-1988-147956-0002",
+        "libri-84-121123-0006",
+        "libri-7976-110124-0003",
+        "libri-84-121123-0003"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-door_wood_knock",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "A few raps against a door",
+      "top_5": [
+        "esc-2-209471-A-25",
+        "esc-1-101336-A-30",
+        "esc-1-223162-A-25",
+        "esc-1-26188-A-30",
+        "esc-1-62594-A-32"
+      ],
+      "elapsed_ms": 15,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.4144299250118475,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-door_wood_knock",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "A few raps against a door",
+      "top_5": [
+        "esc-2-209471-A-25",
+        "esc-1-101336-A-30",
+        "esc-1-223162-A-25",
+        "libri-84-121123-0000",
+        "esc-1-26188-A-30"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.3973220069685352,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-door_wood_knock",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "A few raps against a door",
+      "top_5": [
+        "libri-84-121123-0000",
+        "libri-84-121123-0003",
+        "libri-84-121123-0006",
+        "libri-7976-110124-0003",
+        "libri-2035-147960-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-keyboard_typing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "Typing on a keyboard",
+      "top_5": [
+        "libri-1988-147956-0003",
+        "libri-84-121123-0000",
+        "libri-2277-149896-0003",
+        "libri-2035-147960-0002",
+        "libri-2277-149896-0002"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "dev-keyboard_typing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "Typing on a keyboard",
+      "top_5": [
+        "esc-1-53501-A-32",
+        "esc-1-61212-A-32",
+        "esc-1-137-A-32",
+        "esc-1-62594-A-32",
+        "esc-1-26188-A-30"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-keyboard_typing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "Typing on a keyboard",
+      "top_5": [
+        "esc-1-53501-A-32",
+        "esc-1-61212-A-32",
+        "esc-1-137-A-32",
+        "esc-1-62594-A-32",
+        "libri-1988-147956-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "dev-keyboard_typing",
+      "task": "sound",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "Typing on a keyboard",
+      "top_5": [
+        "libri-777-126732-0004",
+        "libri-84-121123-0001",
+        "libri-7976-110124-0001",
+        "libri-2035-147960-0004",
+        "libri-777-126732-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-keyboard_typing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "Someone tapping keys on a computer",
+      "top_5": [
+        "libri-1988-147956-0003",
+        "libri-1988-147956-0005",
+        "libri-7976-110124-0001",
+        "libri-7976-110124-0003",
+        "libri-777-126732-0004"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "test-keyboard_typing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "audio",
+      "query": "Someone tapping keys on a computer",
+      "top_5": [
+        "esc-1-53501-A-32",
+        "esc-1-61212-A-32",
+        "esc-1-62594-A-32",
+        "esc-1-137-A-32",
+        "esc-1-26188-A-30"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-keyboard_typing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "combined",
+      "query": "Someone tapping keys on a computer",
+      "top_5": [
+        "esc-1-53501-A-32",
+        "esc-1-61212-A-32",
+        "esc-1-62594-A-32",
+        "esc-1-137-A-32",
+        "libri-1988-147956-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "test-keyboard_typing",
+      "task": "sound",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "Someone tapping keys on a computer",
+      "top_5": [
+        "libri-7976-110124-0003",
+        "libri-7976-110124-0001",
+        "libri-777-126732-0004",
+        "libri-2277-149896-0005",
+        "libri-84-121123-0001"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-1",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "payment demanded to avoid trouble",
+      "top_5": [
+        "libri-2277-149896-0001",
+        "libri-7976-110124-0001",
+        "libri-7976-110124-0003",
+        "libri-7976-110124-0004",
+        "libri-84-121123-0001"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-1",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "payment demanded to avoid trouble",
+      "top_5": [
+        "libri-84-121123-0003",
+        "libri-7976-110124-0003",
+        "libri-1673-143397-0000",
+        "libri-1673-143396-0017",
+        "libri-7976-110124-0001"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-1",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "payment demanded to avoid trouble",
+      "top_5": [
+        "libri-2277-149896-0001",
+        "libri-7976-110124-0001",
+        "libri-84-121123-0003",
+        "libri-7976-110124-0003",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-1",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "payment demanded to avoid trouble",
+      "top_5": [
+        "libri-7976-110124-0003",
+        "libri-7976-110124-0001",
+        "libri-2035-147960-0002",
+        "libri-84-121123-0001",
+        "libri-7976-110124-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-2",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "a merchant with three daughters",
+      "top_5": [
+        "libri-7976-110124-0000",
+        "libri-2277-149896-0001",
+        "libri-2035-147960-0002",
+        "libri-2035-147960-0000",
+        "libri-7976-110124-0003"
+      ],
+      "elapsed_ms": 3,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-2",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "a merchant with three daughters",
+      "top_5": [
+        "libri-2277-149896-0005",
+        "esc-1-62594-A-32",
+        "libri-84-121123-0006",
+        "esc-1-100038-A-14",
+        "libri-2277-149896-0000"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-2",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "a merchant with three daughters",
+      "top_5": [
+        "libri-7976-110124-0000",
+        "libri-2277-149896-0005",
+        "esc-1-62594-A-32",
+        "libri-84-121123-0006",
+        "esc-1-100038-A-14"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-2",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "a merchant with three daughters",
+      "top_5": [
+        "libri-2277-149896-0001",
+        "libri-7976-110124-0000",
+        "libri-2277-149896-0000",
+        "libri-2277-149896-0003",
+        "libri-1988-147956-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.6309297535714575,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-3",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "someone worrying about their managerial job",
+      "top_5": [
+        "libri-2277-149896-0003",
+        "libri-2086-149214-0001",
+        "libri-7976-110124-0004",
+        "libri-1988-147956-0006",
+        "libri-2277-149896-0000"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-3",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "someone worrying about their managerial job",
+      "top_5": [
+        "libri-84-121123-0006",
+        "esc-1-137-A-32",
+        "libri-777-126732-0003",
+        "libri-84-121123-0003",
+        "libri-777-126732-0002"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-3",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "someone worrying about their managerial job",
+      "top_5": [
+        "libri-2277-149896-0003",
+        "libri-84-121123-0006",
+        "esc-1-137-A-32",
+        "libri-2086-149214-0001",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-3",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "someone worrying about their managerial job",
+      "top_5": [
+        "libri-84-121123-0003",
+        "libri-84-121123-0006",
+        "libri-2277-149896-0002",
+        "libri-777-126732-0003",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-4",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "transcript",
+      "query": "a poor person pleading for compassion",
+      "top_5": [
+        "libri-7976-110124-0004",
+        "libri-777-126732-0000",
+        "libri-1673-143396-0002",
+        "libri-2086-149214-0001",
+        "libri-2086-149214-0000"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-4",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "audio",
+      "query": "a poor person pleading for compassion",
+      "top_5": [
+        "libri-1988-147956-0005",
+        "libri-1988-147956-0006",
+        "libri-1988-147956-0003",
+        "libri-7976-110124-0004",
+        "libri-2277-149896-0005"
+      ],
+      "elapsed_ms": 15,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.43067655807339306,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-4",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "combined",
+      "query": "a poor person pleading for compassion",
+      "top_5": [
+        "libri-7976-110124-0004",
+        "libri-1988-147956-0005",
+        "libri-1988-147956-0006",
+        "libri-1988-147956-0003",
+        "libri-777-126732-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-4",
+      "task": "speech",
+      "split": "dev",
+      "strategy": "rrf",
+      "query": "a poor person pleading for compassion",
+      "top_5": [
+        "libri-7976-110124-0004",
+        "libri-2277-149896-0001",
+        "libri-84-121123-0006",
+        "libri-2086-149214-0001",
+        "libri-777-126732-0000"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-5",
+      "task": "speech",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "an unexpectedly heavy person on the stairs",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-7976-110124-0004",
+        "libri-84-121123-0004",
+        "libri-777-126732-0004",
+        "libri-2277-149896-0002"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-5",
+      "task": "speech",
+      "split": "test",
+      "strategy": "audio",
+      "query": "an unexpectedly heavy person on the stairs",
+      "top_5": [
+        "esc-1-19118-A-24",
+        "esc-1-30830-A-24",
+        "esc-1-19111-A-24",
+        "esc-2-209471-A-25",
+        "esc-1-52266-A-24"
+      ],
+      "elapsed_ms": 15,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-5",
+      "task": "speech",
+      "split": "test",
+      "strategy": "combined",
+      "query": "an unexpectedly heavy person on the stairs",
+      "top_5": [
+        "libri-84-121123-0001",
+        "esc-1-19118-A-24",
+        "esc-1-30830-A-24",
+        "esc-1-19111-A-24",
+        "esc-2-209471-A-25"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-5",
+      "task": "speech",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "an unexpectedly heavy person on the stairs",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-84-121123-0006",
+        "libri-1988-147956-0005",
+        "libri-1673-143396-0017",
+        "libri-1988-147956-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-6",
+      "task": "speech",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "someone tending a vegetable garden",
+      "top_5": [
+        "libri-2086-149220-0004",
+        "libri-1988-147956-0004",
+        "libri-2086-149220-0005",
+        "libri-2277-149896-0003",
+        "libri-1988-147956-0002"
+      ],
+      "elapsed_ms": 6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-6",
+      "task": "speech",
+      "split": "test",
+      "strategy": "audio",
+      "query": "someone tending a vegetable garden",
+      "top_5": [
+        "esc-1-34497-A-14",
+        "esc-1-110389-A-0",
+        "esc-1-29561-A-10",
+        "esc-1-34495-A-14",
+        "esc-1-38559-A-14"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-6",
+      "task": "speech",
+      "split": "test",
+      "strategy": "combined",
+      "query": "someone tending a vegetable garden",
+      "top_5": [
+        "libri-2086-149220-0004",
+        "esc-1-34497-A-14",
+        "esc-1-110389-A-0",
+        "esc-1-29561-A-10",
+        "esc-1-34495-A-14"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-6",
+      "task": "speech",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "someone tending a vegetable garden",
+      "top_5": [
+        "libri-777-126732-0000",
+        "libri-7976-110124-0004",
+        "libri-2086-149220-0004",
+        "libri-2086-149220-0005",
+        "libri-1988-147956-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.5,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-7",
+      "task": "speech",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "a night of frost and cold air",
+      "top_5": [
+        "libri-2035-147960-0003",
+        "libri-84-121123-0003",
+        "libri-2277-149896-0005",
+        "libri-2086-149214-0000",
+        "libri-2035-147960-0002"
+      ],
+      "elapsed_ms": 4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-7",
+      "task": "speech",
+      "split": "test",
+      "strategy": "audio",
+      "query": "a night of frost and cold air",
+      "top_5": [
+        "esc-1-29561-A-10",
+        "esc-1-34497-A-14",
+        "esc-1-17367-A-10",
+        "libri-7976-110124-0004",
+        "esc-1-26222-A-10"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-7",
+      "task": "speech",
+      "split": "test",
+      "strategy": "combined",
+      "query": "a night of frost and cold air",
+      "top_5": [
+        "libri-2035-147960-0003",
+        "esc-1-29561-A-10",
+        "esc-1-34497-A-14",
+        "esc-1-17367-A-10",
+        "libri-7976-110124-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-7",
+      "task": "speech",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "a night of frost and cold air",
+      "top_5": [
+        "libri-7976-110124-0004",
+        "libri-84-121123-0004",
+        "libri-84-121123-0006",
+        "libri-7976-110124-0001",
+        "libri-84-121123-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-8",
+      "task": "speech",
+      "split": "test",
+      "strategy": "transcript",
+      "query": "a person who could not lose weight",
+      "top_5": [
+        "libri-777-126732-0004",
+        "libri-777-126732-0003",
+        "libri-84-121123-0001",
+        "libri-2086-149214-0001",
+        "libri-777-126732-0000"
+      ],
+      "elapsed_ms": 5,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-8",
+      "task": "speech",
+      "split": "test",
+      "strategy": "audio",
+      "query": "a person who could not lose weight",
+      "top_5": [
+        "libri-84-121123-0006",
+        "esc-1-52266-A-24",
+        "esc-1-19118-A-24",
+        "libri-84-121123-0003",
+        "esc-1-30830-A-24"
+      ],
+      "elapsed_ms": 14,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "speech-8",
+      "task": "speech",
+      "split": "test",
+      "strategy": "combined",
+      "query": "a person who could not lose weight",
+      "top_5": [
+        "libri-777-126732-0004",
+        "libri-84-121123-0006",
+        "esc-1-52266-A-24",
+        "esc-1-19118-A-24",
+        "libri-84-121123-0003"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "speech-8",
+      "task": "speech",
+      "split": "test",
+      "strategy": "rrf",
+      "query": "a person who could not lose weight",
+      "top_5": [
+        "libri-84-121123-0001",
+        "libri-7976-110124-0000",
+        "libri-1673-143396-0017",
+        "libri-7976-110124-0001",
+        "libri-84-121123-0004"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "success_at_1": 0
+    },
+    {
+      "id": "example-chirping_birds",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-100038-A-14",
+      "top_5": [
+        "esc-1-38559-A-14",
+        "esc-1-34497-A-14",
+        "esc-1-34495-A-14",
+        "esc-2-209471-A-25",
+        "esc-1-26222-A-10"
+      ],
+      "elapsed_ms": 1,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "example-clock_alarm",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-13613-A-37",
+      "top_5": [
+        "esc-1-34853-A-37",
+        "esc-1-14262-A-37",
+        "esc-1-67033-A-37",
+        "esc-1-30344-A-0",
+        "esc-1-61212-A-32"
+      ],
+      "elapsed_ms": 0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "example-coughing",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-19111-A-24",
+      "top_5": [
+        "esc-1-19118-A-24",
+        "esc-1-52266-A-24",
+        "esc-1-30830-A-24",
+        "esc-1-100032-A-0",
+        "esc-1-223162-A-25"
+      ],
+      "elapsed_ms": 0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "example-dog",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-100032-A-0",
+      "top_5": [
+        "esc-1-110389-A-0",
+        "esc-1-30344-A-0",
+        "esc-1-30226-A-0",
+        "esc-1-19111-A-24",
+        "esc-1-19118-A-24"
+      ],
+      "elapsed_ms": 0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "example-door_wood_knock",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-101336-A-30",
+      "top_5": [
+        "esc-1-103995-A-30",
+        "esc-1-26188-A-30",
+        "esc-1-103999-A-30",
+        "esc-1-223162-A-25",
+        "esc-2-209471-A-25"
+      ],
+      "elapsed_ms": 0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "example-footsteps",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-155858-A-25",
+      "top_5": [
+        "esc-2-209471-A-25",
+        "esc-1-223162-A-25",
+        "esc-1-34853-A-37",
+        "esc-1-101336-A-30",
+        "esc-1-38559-A-14"
+      ],
+      "elapsed_ms": 0,
+      "recall_at_5": 0.6666666666666666,
+      "ndcg_at_5": 0.7653606369886217,
+      "success_at_1": 1
+    },
+    {
+      "id": "example-keyboard_typing",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-137-A-32",
+      "top_5": [
+        "esc-1-61212-A-32",
+        "esc-1-53501-A-32",
+        "esc-1-62594-A-32",
+        "esc-1-26188-A-30",
+        "esc-1-34497-A-14"
+      ],
+      "elapsed_ms": 0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    },
+    {
+      "id": "example-rain",
+      "task": "audio-example",
+      "split": "test",
+      "strategy": "audio",
+      "query": "esc-1-17367-A-10",
+      "top_5": [
+        "esc-1-21189-A-10",
+        "esc-1-26222-A-10",
+        "esc-1-29561-A-10",
+        "esc-1-34495-A-14",
+        "esc-1-34497-A-14"
+      ],
+      "elapsed_ms": 0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "success_at_1": 1
+    }
+  ],
+  "absent_concepts": [
+    {
+      "query": "a spaceship firing a laser",
+      "top_3": [
+        "Dog",
+        "Dog",
+        "Ardent in the prosecution of heresy cyril auspiciously opened his reign by oppressing the novatians the most innocent and harmless of the sectaries"
+      ]
+    },
+    {
+      "query": "a customer asking for a refund",
+      "top_3": [
+        "Every year at a certain day of a certain month he went away to a distant city to collect money on an account",
+        "He would have to pay her the money which she would now regularly demand or there would be trouble it did not matter what he did",
+        "Have pity upon a poor unfortunate one he called out"
+      ]
+    }
+  ]
+}

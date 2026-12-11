@@ -1,0 +1,290 @@
+[
+  {
+    "id": "libri-2277-149896-0000",
+    "sha256": "3a74f12a27065ca9fd59a0905f8a795c27514a68bd8c74a1aa015c4bf668018f"
+  },
+  {
+    "id": "libri-2277-149896-0001",
+    "sha256": "a1d83785d759a1b7041cbe6fb3b089e56d7a761fdd8e186d689fdc15cf331154"
+  },
+  {
+    "id": "libri-2277-149896-0002",
+    "sha256": "e55d3277e86ed588651e5196212702ba3e1cfacf6609f1fffe001a3cb422c4c2"
+  },
+  {
+    "id": "libri-2277-149896-0003",
+    "sha256": "e700064370c3e1d3b07fe23fcf97f322795429d7c3ccc66934fc15e56bca15c8"
+  },
+  {
+    "id": "libri-2277-149896-0005",
+    "sha256": "07a54a0b4af83918b251084bdd5c9ae33bab7b3627832d1ecbc79d52263d6c5f"
+  },
+  {
+    "id": "libri-2035-147960-0000",
+    "sha256": "1107dfdc9e66e3bdce59e49e38558a94a6edd121c50d6742799e23eef2d65e07"
+  },
+  {
+    "id": "libri-2035-147960-0001",
+    "sha256": "d9040c31c7dc6c4b4e8c607ee9e5f4286c5b6c54ffeea075132f9017455f7764"
+  },
+  {
+    "id": "libri-2035-147960-0002",
+    "sha256": "961adeaec4501779e27b0ef734f2f76e3dd66341c5245dc786daa85f317c9171"
+  },
+  {
+    "id": "libri-2035-147960-0003",
+    "sha256": "d7e47ad659581f72b5d460644aff64eabcb9a773cd6bfd914eb565a10c60e6c0"
+  },
+  {
+    "id": "libri-2035-147960-0004",
+    "sha256": "08029781f6f41127bfac7390d01abbb6b0b394e2553afb4684a189e20d73cc44"
+  },
+  {
+    "id": "libri-2086-149214-0000",
+    "sha256": "ad9a8acef873dc9a1a5ff1cd85460c698b6fd9c7f77318b1b711b7401f174b50"
+  },
+  {
+    "id": "libri-2086-149214-0001",
+    "sha256": "9b5998c16eb8e17b2f1d807c44d8ff92c28ca366fa6dd37ca3c336087f521eee"
+  },
+  {
+    "id": "libri-2086-149214-0003",
+    "sha256": "7767cf004c87333b50094fa293d38d2c323947d1f8c94fd84a297ab9914b822c"
+  },
+  {
+    "id": "libri-2086-149220-0004",
+    "sha256": "13b554dd766668b556853248b11aa0fa4092c4481b6c5149bbf70155ba973d62"
+  },
+  {
+    "id": "libri-2086-149220-0005",
+    "sha256": "e4d69a7e8be561b3756df811e692aa8141e32e65d0713fc602feb12c1a901e23"
+  },
+  {
+    "id": "libri-7976-110124-0000",
+    "sha256": "981a8f430b743b862c52161389c1803115ddb3e682e6e19412d0eac8dd8a8387"
+  },
+  {
+    "id": "libri-7976-110124-0001",
+    "sha256": "98d02e88541cab37c1818c8957e0124bfa8a278072fa5a37e274ee264c76958f"
+  },
+  {
+    "id": "libri-7976-110124-0002",
+    "sha256": "41450831fb11acfcc6f933d9eff572eb51aa6c0edcd84930a88e6021b924c365"
+  },
+  {
+    "id": "libri-7976-110124-0003",
+    "sha256": "bed3c1ca35c08071854663b4999bacc6f07b4c17094b94c799ac40cc5aca00a7"
+  },
+  {
+    "id": "libri-7976-110124-0004",
+    "sha256": "61a037987db462d40eddf8be247c1ad2669a25ef3ed481fe3bf34afb6629e8fc"
+  },
+  {
+    "id": "libri-1988-147956-0002",
+    "sha256": "31657333eaa353ee73208d2cda815814cd9ca9ffc8565e779cc2639e4bcddfef"
+  },
+  {
+    "id": "libri-1988-147956-0003",
+    "sha256": "18882ab9bb8c93bbcc113e830f35efd85964bf27963c0bc2a140e767160060b9"
+  },
+  {
+    "id": "libri-1988-147956-0004",
+    "sha256": "a096a8770e5869e8835b7c8c21097b347da6347d09866a831b70e126799ee954"
+  },
+  {
+    "id": "libri-1988-147956-0005",
+    "sha256": "fd50959cf1f97df3b0a6fd40b3629e6f65596496cd5d7ce8cf299172ff1859e1"
+  },
+  {
+    "id": "libri-1988-147956-0006",
+    "sha256": "8ac01e696be71e17bc08e375a8879c54f852217af6beb5e3501809b6dde92689"
+  },
+  {
+    "id": "libri-777-126732-0000",
+    "sha256": "590fb656545bfb0df6c29417c0ff63e7d6d4cf1923f730270629637158c1ffe8"
+  },
+  {
+    "id": "libri-777-126732-0001",
+    "sha256": "9b7b7418f0e717181ff8eaa9ba14b09c34761a201c537bad239617ccc69a6dd6"
+  },
+  {
+    "id": "libri-777-126732-0002",
+    "sha256": "6acf4bc2dc302d25f9a0c411897dfc08cca78ea44f6ccb0133b2102d64872d7e"
+  },
+  {
+    "id": "libri-777-126732-0003",
+    "sha256": "1b1cf230fd4a62a9e7c77787bbc189b9990e7244991bcb423b1160aced5815b8"
+  },
+  {
+    "id": "libri-777-126732-0004",
+    "sha256": "eccef8e45918f81c518ede6e659c1648bbbe00f283bcdab8ff50f92f8ae11035"
+  },
+  {
+    "id": "libri-84-121123-0000",
+    "sha256": "e2a95c8b256c3d1991d83b1ff84c2ece2028d8bfde6fc7e6795450e3fe28da94"
+  },
+  {
+    "id": "libri-84-121123-0001",
+    "sha256": "e28f3534581510e3ca91c7a7afb6866ae16c72b1037b07dc553062f2090882d6"
+  },
+  {
+    "id": "libri-84-121123-0003",
+    "sha256": "f4280a7311d9ea656a5d547aa0dcb5d01b579431ec3fbb31e4296243a53b5a4b"
+  },
+  {
+    "id": "libri-84-121123-0004",
+    "sha256": "38efd74864f27f692fc2844d4d43b18745bef8f9041a3953ee36affd35ed8d52"
+  },
+  {
+    "id": "libri-84-121123-0006",
+    "sha256": "06f05156693a587c6eadb3403999ea8f105a59f42171b7f39a4c0bbb0e4e58c5"
+  },
+  {
+    "id": "libri-1673-143396-0002",
+    "sha256": "169e24396b6c917a0bb90c35da26c7b0f9ebae65c3224cd7448fac91aa73e904"
+  },
+  {
+    "id": "libri-1673-143396-0007",
+    "sha256": "b9fb37e51e1cdb95577401a0b9a8e0cbfe7dd38b34818ca48448d62131e1d740"
+  },
+  {
+    "id": "libri-1673-143396-0015",
+    "sha256": "273356514a4ba8b08f3b6fbf6a64e25c47a034ec7f05db7cb0047e8782ffd9bf"
+  },
+  {
+    "id": "libri-1673-143396-0017",
+    "sha256": "8635e69fbfc5305c30e8b0bb54549054bd3f945a646e99c0505b8f46a6589f39"
+  },
+  {
+    "id": "libri-1673-143397-0000",
+    "sha256": "9bafc25f47ec1c1aee3dafcbf8ead1b3a3c627b025c979b56b3bcfca58f9413b"
+  },
+  {
+    "id": "esc-1-100032-A-0",
+    "sha256": "f40a849a2375c8c63312a73dd2dd6c74007301fcc21b4be2ece29a642831e3d8"
+  },
+  {
+    "id": "esc-1-100038-A-14",
+    "sha256": "2faa39d8e59e8f292dfbdbe72bd8a00294f9535714b3c19b39904c2c17e14675"
+  },
+  {
+    "id": "esc-1-101336-A-30",
+    "sha256": "e738266e395e378102f74e0920b05ff5937543788420d5b2a6b8d3df8bdb3910"
+  },
+  {
+    "id": "esc-1-103995-A-30",
+    "sha256": "1c1d3e65b7a58658766180d2faeeb9bdd1fe7405119bf100d9cd2f671a6e2b11"
+  },
+  {
+    "id": "esc-1-103999-A-30",
+    "sha256": "f33db9ec0b036d0dd17c911d456c33a59c0fc85974245a85fed56b8d2568724e"
+  },
+  {
+    "id": "esc-1-110389-A-0",
+    "sha256": "4a18f3f834eb184b9f02595ac74c7de37ef8048a3da92f58f27018fec580b36a"
+  },
+  {
+    "id": "esc-1-13613-A-37",
+    "sha256": "2e28b25e14611723cdcc0becfa36468a8d0329a0c141e4f1d894bd6bb5773f34"
+  },
+  {
+    "id": "esc-1-137-A-32",
+    "sha256": "d68e4716f74f073be8f78f5fe8e45daf7c09b0ec0575b21f57989d803536abb3"
+  },
+  {
+    "id": "esc-1-14262-A-37",
+    "sha256": "220c3d127df2f0d8979a2edde5318aaaa3aed19d8c5d3b4a40d529f979bba453"
+  },
+  {
+    "id": "esc-1-155858-A-25",
+    "sha256": "cb90f52c7fe7d0d994941b2e6de555cb36e898fb49b52cc31f08401ac464e7c6"
+  },
+  {
+    "id": "esc-1-17367-A-10",
+    "sha256": "d732acd2e0c7c40405968010f49f250740c86998fc416eff2ed5330fc8c89dea"
+  },
+  {
+    "id": "esc-1-19111-A-24",
+    "sha256": "ab2afe6d0ee0de5edc1f0107448077919c6ac94dcf59243497e6fcb333685438"
+  },
+  {
+    "id": "esc-1-19118-A-24",
+    "sha256": "4fb6197f72791e50c465de8f1f715a7a3f93f7afab62dfa130f28d500303d8d9"
+  },
+  {
+    "id": "esc-1-21189-A-10",
+    "sha256": "5f15ab2d8f6ef9932909b1b75c8ac254cbea46c93b4b2f0f3542abdf09b9abc0"
+  },
+  {
+    "id": "esc-1-223162-A-25",
+    "sha256": "4e0e2251d9819f49e8d9ee6c4106f9e4de95995e336be88c517269d57cda39b0"
+  },
+  {
+    "id": "esc-1-26188-A-30",
+    "sha256": "655277d3f1c75ddc67aada3ab350bd6029fea04d288b9c747e10bc84cc802de1"
+  },
+  {
+    "id": "esc-1-26222-A-10",
+    "sha256": "7a03695543a56d61464ea2bd87e0947bb994d38c914492c02be686693b6e1dac"
+  },
+  {
+    "id": "esc-1-29561-A-10",
+    "sha256": "4dc600962b53709664b27073f46ef2ad7d766ddad39c3ff04fcaf98442aae65b"
+  },
+  {
+    "id": "esc-1-30226-A-0",
+    "sha256": "ca2626d2b49c7c20a3e0f9f8d7aa56f4497643c6bc264ff37764392be2b15753"
+  },
+  {
+    "id": "esc-1-30344-A-0",
+    "sha256": "52a876cff473fe9b6deb4feea9545a2b976e63e03744921afc72f9800758ce30"
+  },
+  {
+    "id": "esc-1-30830-A-24",
+    "sha256": "e0374e3191067ad9a63df3ae9157e0ca44a36f4f1fa7586982609565683f6a13"
+  },
+  {
+    "id": "esc-1-34495-A-14",
+    "sha256": "3641b914303dca50d01c2ab5aceaaf918ce977028f4ee752c22beb64d09eeec3"
+  },
+  {
+    "id": "esc-1-34497-A-14",
+    "sha256": "fcb9f579a65a189a2b0e35a38c6711eaad931aa208c8c43de0bf3ba15cf8380f"
+  },
+  {
+    "id": "esc-1-34853-A-37",
+    "sha256": "87c0ead33b915845a8d86437b78755278408aedf8ed19e4880674a3679122cf4"
+  },
+  {
+    "id": "esc-1-38559-A-14",
+    "sha256": "bda988c22f4b928012abe6d4231b4244700dc615b6d43f439476cda3d7f8a5d8"
+  },
+  {
+    "id": "esc-1-51147-A-25",
+    "sha256": "c5c88b84b54d976693bf3c55575d065986a00e46362f6b111536fcfae7fabb1d"
+  },
+  {
+    "id": "esc-1-52266-A-24",
+    "sha256": "dbf47513fb47c7cac8eb44110871b57ac9c51daf874d9185250fea1081e8917f"
+  },
+  {
+    "id": "esc-1-53501-A-32",
+    "sha256": "7edf3a6b856987de4fc2da27906d70abb00c40fba3352275eec840917daf2e50"
+  },
+  {
+    "id": "esc-1-61212-A-32",
+    "sha256": "655cc6c53397673f39fb8f125124e65fafc87480e1d18cc53f78f4404464826d"
+  },
+  {
+    "id": "esc-1-62594-A-32",
+    "sha256": "a8adb317bb75afae3395204f0d0e19fb0230539d0a2cd02d6e2cc424cb3efe05"
+  },
+  {
+    "id": "esc-1-67033-A-37",
+    "sha256": "e00a8c065c7797e35ac9857dfdd8ae4272a22cc1a41af0ed245068774a8b9cea"
+  },
+  {
+    "id": "esc-2-209471-A-25",
+    "sha256": "cb524320343acf17254aea4035a3b83aaa3a92000720d6a90014816f7096d0bf"
+  }
+]

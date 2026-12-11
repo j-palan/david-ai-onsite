@@ -1,0 +1,186 @@
+[
+  {
+    "id": "dev-dog",
+    "split": "dev",
+    "task": "sound",
+    "query": "A dog barking",
+    "category": "dog"
+  },
+  {
+    "id": "test-dog",
+    "split": "test",
+    "task": "sound",
+    "query": "A canine yapping repeatedly",
+    "category": "dog"
+  },
+  {
+    "id": "dev-coughing",
+    "split": "dev",
+    "task": "sound",
+    "query": "Someone coughing",
+    "category": "coughing"
+  },
+  {
+    "id": "test-coughing",
+    "split": "test",
+    "task": "sound",
+    "query": "A person clearing their chest with a cough",
+    "category": "coughing"
+  },
+  {
+    "id": "dev-rain",
+    "split": "dev",
+    "task": "sound",
+    "query": "Rain falling",
+    "category": "rain"
+  },
+  {
+    "id": "test-rain",
+    "split": "test",
+    "task": "sound",
+    "query": "Steady rainfall hitting a surface",
+    "category": "rain"
+  },
+  {
+    "id": "dev-footsteps",
+    "split": "dev",
+    "task": "sound",
+    "query": "Footsteps",
+    "category": "footsteps"
+  },
+  {
+    "id": "test-footsteps",
+    "split": "test",
+    "task": "sound",
+    "query": "A person walking with audible steps",
+    "category": "footsteps"
+  },
+  {
+    "id": "dev-clock_alarm",
+    "split": "dev",
+    "task": "sound",
+    "query": "An alarm clock ringing",
+    "category": "clock_alarm"
+  },
+  {
+    "id": "test-clock_alarm",
+    "split": "test",
+    "task": "sound",
+    "query": "A clock beeping to wake someone up",
+    "category": "clock_alarm"
+  },
+  {
+    "id": "dev-chirping_birds",
+    "split": "dev",
+    "task": "sound",
+    "query": "Birds chirping",
+    "category": "chirping_birds"
+  },
+  {
+    "id": "test-chirping_birds",
+    "split": "test",
+    "task": "sound",
+    "query": "Little birds singing outside",
+    "category": "chirping_birds"
+  },
+  {
+    "id": "dev-door_wood_knock",
+    "split": "dev",
+    "task": "sound",
+    "query": "Someone knocking on a wooden door",
+    "category": "door_wood_knock"
+  },
+  {
+    "id": "test-door_wood_knock",
+    "split": "test",
+    "task": "sound",
+    "query": "A few raps against a door",
+    "category": "door_wood_knock"
+  },
+  {
+    "id": "dev-keyboard_typing",
+    "split": "dev",
+    "task": "sound",
+    "query": "Typing on a keyboard",
+    "category": "keyboard_typing"
+  },
+  {
+    "id": "test-keyboard_typing",
+    "split": "test",
+    "task": "sound",
+    "query": "Someone tapping keys on a computer",
+    "category": "keyboard_typing"
+  },
+  {
+    "id": "speech-1",
+    "split": "dev",
+    "task": "speech",
+    "query": "payment demanded to avoid trouble",
+    "relevance": {
+      "libri-2277-149896-0001": 1
+    }
+  },
+  {
+    "id": "speech-2",
+    "split": "dev",
+    "task": "speech",
+    "query": "a merchant with three daughters",
+    "relevance": {
+      "libri-7976-110124-0000": 1
+    }
+  },
+  {
+    "id": "speech-3",
+    "split": "dev",
+    "task": "speech",
+    "query": "someone worrying about their managerial job",
+    "relevance": {
+      "libri-2277-149896-0003": 1
+    }
+  },
+  {
+    "id": "speech-4",
+    "split": "dev",
+    "task": "speech",
+    "query": "a poor person pleading for compassion",
+    "relevance": {
+      "libri-7976-110124-0004": 1
+    }
+  },
+  {
+    "id": "speech-5",
+    "split": "test",
+    "task": "speech",
+    "query": "an unexpectedly heavy person on the stairs",
+    "relevance": {
+      "libri-84-121123-0001": 1
+    }
+  },
+  {
+    "id": "speech-6",
+    "split": "test",
+    "task": "speech",
+    "query": "someone tending a vegetable garden",
+    "relevance": {
+      "libri-2086-149220-0004": 1
+    }
+  },
+  {
+    "id": "speech-7",
+    "split": "test",
+    "task": "speech",
+    "query": "a night of frost and cold air",
+    "relevance": {
+      "libri-2035-147960-0003": 1
+    }
+  },
+  {
+    "id": "speech-8",
+    "split": "test",
+    "task": "speech",
+    "query": "a person who could not lose weight",
+    "relevance": {
+      "libri-777-126732-0004": 1
+    }
+  }
+]
