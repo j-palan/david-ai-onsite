@@ -8,7 +8,7 @@ Run the app first, then `make eval`. The CLI evaluates the **actual HTTP search 
 
 Sound relevance uses the supplied ESC-50 category labels (four clips per query). Speech relevance uses manually selected target utterance IDs for specific paraphrases (one relevant clip per query). Speech judgments are not exhaustive for broad concepts. Audio-example evaluation adds eight cases: the first selected recording in each sound category is the query; the other three distinct source recordings are relevant. Retrieval excludes the query clip and corpus selection avoids reusing the same ESC source recording.
 
-`corpus.json` pins all 72 IDs and audio hashes. The evaluator refuses to score a different corpus against these judgments. The report also records model revisions and a corpus fingerprint. Labels are only evaluation ground truth; they are not embedded or used by retrieval.
+`corpus.json` pins all 112 IDs and audio hashes. The evaluator refuses to score a different corpus against these judgments. The report also records model revisions and a corpus fingerprint. Labels are only evaluation ground truth; they are not embedded or used by retrieval.
 
 ## Metrics
 
@@ -22,13 +22,13 @@ Sound relevance uses the supplied ESC-50 category labels (four clips per query).
 | Task | Retrieval | Queries | Recall@5 | nDCG@5 | Success@1 |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Sound descriptions | Audio | 8 | 0.906 | 0.906 | 0.875 |
-| Sound descriptions | Combined | 8 | 0.906 | 0.886 | 0.875 |
+| Sound descriptions | Combined | 8 | 0.906 | 0.861 | 0.750 |
 | Sound descriptions | Transcript | 8 | 0.000 | 0.000 | 0.000 |
 | Sound descriptions | Summed RRF | 8 | 0.000 | 0.000 | 0.000 |
 | Speech paraphrases | Transcript | 4 | 1.000 | 1.000 | 1.000 |
 | Speech paraphrases | Combined | 4 | 1.000 | 1.000 | 1.000 |
 | Speech paraphrases | Audio | 4 | 0.000 | 0.000 | 0.000 |
-| Speech paraphrases | Summed RRF | 4 | 0.500 | 0.375 | 0.250 |
+| Speech paraphrases | Summed RRF | 4 | 0.250 | 0.108 | 0.000 |
 | Audio examples | Audio | 8 | 0.958 | 0.971 | 1.000 |
 
 Summed RRF performs poorly here because speech clips participate in two vector spaces while environmental clips participate in only one. The combined baseline standardizes scores within each space and takes the strongest signal per clip, avoiding that structural coverage advantage. It still trails dedicated acoustic retrieval on some descriptions. This result illustrates why the product exposes both modes and why fusion needs measurement.
@@ -36,3 +36,5 @@ Summed RRF performs poorly here because speech clips participate in two vector s
 The report includes two absent-concept probes. They have no retrieval accuracy score: nearest-neighbor search still returns clips, and the app explicitly describes results as nearest matches. Calibrated abstention is future work.
 
 These results describe this curated corpus and these hand-authored queries. Public dataset overlap with model pretraining may exist. They do not demonstrate generalization to unseen audio, conversational speech, or larger datasets. Next steps are independent relevance annotation, broader queries, and a separately designed latency benchmark.
+
+The current corpus adds eight longer LibriSpeech utterances and 32 source-annotated RAVDESS recordings to the original 72 clips. The existing query judgments are unchanged; these recordings are additional distractors. Metadata and export correctness are tested separately rather than counted as retrieval-accuracy successes.

@@ -1,82 +1,91 @@
 # Resonance
 
-A local audio explorer: search what was said, describe a sound, or follow a clip to acoustically similar recordings. Built with React/TypeScript, FastAPI, MiniLM, CLAP, and persistent local Qdrant.
+A local audio dataset curation workspace for engineers. Find clips by content and metadata, inspect annotations, build named collections, and export reproducible training or evaluation data.
 
 ## Run
 
-Requires Python 3.11–3.13, [uv](https://docs.astral.sh/uv/), Node 20.19+ or 22.12+, and npm. No API keys or GPU required. First setup downloads about 1–2 GB including packages, model weights, and the source archive. CPU inference is supported and used by default.
+Requires Python 3.11–3.13, [uv](https://docs.astral.sh/uv/), Node 20.19+ or 22.12+, and npm. No API keys or GPU required. First setup downloads roughly 1–2 GB of packages, pretrained weights, and source archives. Everything runs locally after setup.
 
 ```bash
-make setup        # locked Python and JavaScript dependencies
-make data         # download and select 72 real clips
-make ingest       # compute embeddings and build the index; stop the API first
-make serve        # build the frontend and serve everything
+make setup        # install locked dependencies
+make data         # download and select 112 real clips
+make ingest       # build the vector index; stop the API first
+make serve        # production frontend and API on one port
 ```
 
-Open **http://127.0.0.1:8000**. Wait for “Search engine ready”; you can browse and play audio while models warm up. The current workspace already has downloaded audio and an index, so only `make serve` is needed here (stop any existing API on port 8000 first).
+Open **http://127.0.0.1:8000**. Wait for “Search engine ready”; metadata filtering, playback, and export remain available while models warm up. This workspace already has the data and index, so only `make serve` is needed when restarting it. Stop an existing API on port 8000 first.
 
-For frontend development, run `make api` and `make dev` in separate terminals, then open **http://localhost:5173**. Vite proxies `/api` to port 8000. The backend watches Python files for changes. API documentation: **http://127.0.0.1:8000/docs**.
+Development: run `make api` and `make dev` in separate terminals, then open **http://localhost:5173**. Vite proxies `/api` to port 8000. Interactive API documentation: **http://127.0.0.1:8000/docs**.
 
-If you see **Index unavailable**, finish `make data` and `make ingest`, then restart the API. Ingestion and the API cannot share the local Qdrant directory at the same time. Never start multiple API workers with local Qdrant. Once weights are cached, `HF_HUB_OFFLINE=1 make serve` avoids model-hub requests at startup.
+If you see **Index unavailable**, finish `make data` and `make ingest`, then restart the API. Ingestion and the API cannot access local Qdrant simultaneously. Use one API worker. Once weights are cached, `HF_HUB_OFFLINE=1 make serve` avoids model-hub requests at startup.
 
-## Try it
+## Curate a dataset
 
-- **Sounds:** “a dog barking”, “someone coughing”, “rain on a window”, “typing on a keyboard”.
-- **Speech:** “a merchant with three daughters”, “having to pay someone money”, “someone asking for pity”.
-- **Combined:** searches both vector spaces and merges results.
-- **Find similar:** searches using the selected clip’s actual audio vector and excludes that clip.
-- Play any clip, inspect its waveform or retrieval evidence, save it locally, and filter by audio type. Playback persists across searches. `/` focuses the search field.
+1. **Find eligible audio.** Filter by duration, source, emotion annotation, language, original sample rate, channels, measured silence, or clipping. Filters run before vector retrieval.
+2. **Optionally rank by meaning or sound.** Transcript search uses MiniLM; acoustic search uses CLAP against actual waveforms. Combined search merges both. “Find similar” uses an existing audio vector and excludes its source clip.
+3. **Inspect.** Read transcripts, preview waveforms, inspect provenance and licenses, and compare result distributions. Emotion labels explicitly show source annotation and acted delivery. Unknown emotion is not neutral.
+4. **Select and collect.** Select individual clips or all current results. Selection can span searches. Named collections preserve fixed clip IDs and a selection snapshot in browser local storage. Existing bookmarks migrate to a “Saved clips” collection.
+5. **Export.** Download CSV/JSONL manifests or a ZIP containing audio, a JSONL manifest, selection metadata, and attribution. Optional ZIP transforms produce mono, resampled PCM16 WAV, or exact-length crops from the beginning of recordings. Short clips are rejected rather than padded.
 
-## Dataset and attribution
+Try “10–15 second speech”, “Angry speech · annotated”, or acoustic search for “a dog barking”. A structured emotion filter selects supplied labels; a free-text emotion query remains an unvalidated embedding search, not a verified emotion detector.
 
-The corpus has **40 LibriSpeech dev-clean utterances from eight speakers** and **32 ESC-50 clips across eight categories**. Each speech clip is 2–10 seconds; each environmental clip is five seconds. Selection is deterministic, with at most five utterances per speaker and four distinct source recordings per sound category.
+The interface distinguishes matching metadata from ranked results. Semantic search defaults to the top 50 eligible candidates; selection applies to the displayed results, not every clip that passed the filters. Result summaries describe returned rows. Selections can include clips from earlier views; their IDs are authoritative, and the saved snapshot records the active query/filter state at save time.
 
-- [LibriSpeech / OpenSLR](https://www.openslr.org/12): CC BY 4.0. Downloaded through the [OpenSLR Hugging Face mirror](https://huggingface.co/datasets/openslr/librispeech_asr), pinned to a revision and verified with SHA-256. Transcripts are the provided dataset text, not generated ASR.
-- [ESC-50, Karol J. Piczak](https://github.com/karolpiczak/ESC-50): overall dataset CC BY-NC 3.0; original recordings have their own attribution/license entries. Downloaded from a pinned repository revision. Full recording attribution is saved to `data/ESC-50-LICENSE.txt`. Retain it with the audio. This research demo is not a commercial redistribution package.
+## Corpus and attribution
 
-Every clip includes source ID, URL, license, duration, sample rate, waveform peaks, and content hash in `data/manifest.json`. Audio and downloaded artifacts are gitignored; reproduce them with `make data`. Sound labels are displayed and used as evaluation judgments; **they are never embedded or included in search text**. Sound retrieval therefore uses the waveform, not a category lookup.
+| Source | Selected audio | Annotation |
+| --- | --- | --- |
+| [LibriSpeech / OpenSLR](https://www.openslr.org/12) | 48 utterances, eight speakers: 40 at 2–10s, eight at 10.5–20s | Provided transcripts; read English speech |
+| [ESC-50, Karol J. Piczak](https://github.com/karolpiczak/ESC-50) | 32 five-second clips, eight sound categories | Environmental event categories; no invented transcript |
+| [RAVDESS, Livingstone & Russo](https://zenodo.org/records/1188976) | 32 speech recordings, four actors × eight emotions | Acted source emotion labels, normal intensity, supplied statement text |
+
+LibriSpeech is CC BY 4.0, downloaded from its pinned [OpenSLR mirror](https://huggingface.co/datasets/openslr/librispeech_asr) with SHA-256 verification. ESC-50 is overall CC BY-NC 3.0, with per-recording attribution preserved in `data/ESC-50-LICENSE.txt`. RAVDESS is CC BY-NC-SA 4.0, downloaded from the official immutable Zenodo record and checked against its published MD5; attribution is in `data/RAVDESS-ATTRIBUTION.txt`. Retain source notices and review licenses before training, commercial use, or redistribution.
+
+RAVDESS labels describe actors' instructed recording conditions. They do not establish a person's internal emotional state or spontaneous real-world delivery. Other sources have no emotion annotation. Sound category labels and emotion labels are **never embedded or used to manufacture text captions**. They are separate metadata filters and evaluation judgments.
+
+`data/manifest.json` records IDs, source splits, source URLs, speaker/source groups, languages, annotation origins, original audio properties, measured quality fields, hashes, and waveform peaks. Selection is deterministic. ESC source recordings are distinct. Source revisions and model revisions are pinned. Audio and generated artifacts are gitignored; `make data` recreates them.
+
+## Measured properties and exports
+
+Silence is the fraction of approximately 20ms frames whose RMS is below −40 dBFS. Clipping is the proportion of samples with absolute amplitude ≥0.999 full scale. These are heuristic measurements, not SNR, perceptual quality, or proof of recording defects; pauses may be desirable data.
+
+Exports preserve original rate, channels, duration, file hash, source split, and source transcript where needed. Transformed audio has its own measured properties and SHA-256. Crop timestamps are explicit. A cropped utterance's transcript is cleared because word alignment is unavailable; the complete text is retained as `source_transcript`. Emotion/category annotations retain `annotation_scope: source_recording`.
+
+Optional 80/10/10 train/validation/test assignment uses a stable hash of the seed and known speaker ID, falling back to the source recording ID. This keeps each known speaker/source group in one split. Original source splits remain separate. Small selections may not populate all splits; the assignment does not guarantee exact proportions or detect unlabelled speaker identity or cross-dataset duplicates. Audio hashes enable additional duplicate checks downstream.
+
+ZIP manifests use relative `audio/` paths. Manifest-only exports include relative paths plus original API audio URLs; they do not contain or transform audio. Audio transformations require ZIP format. Each export includes explicit selected IDs, the query/filter snapshot, model/index versions, and a content fingerprint. Manifests are portable and exports retain source restrictions. Local exports are limited to 2,000 clips and 500 MB of source audio per request.
 
 ## Architecture
 
 ```text
-Offline:  download → validate/select → mono/resample → embed → Qdrant
-Online:   React → FastAPI → query encoder → vector retrieval → ranking → playable results
-Storage:  Qdrant named vectors + metadata payload; audio files on disk
+Offline: download → validate/select → measure → embed → Qdrant
+Online:  filters → eligible corpus → optional vector search → inspect/select → export
+Storage: Qdrant named vectors + metadata, local audio, browser-local collections
 ```
 
-One vector record per clip:
+One record per clip has a 384-dimensional MiniLM transcript vector where a transcript exists, and a 512-dimensional CLAP audio vector. CLAP text queries share its audio embedding space; MiniLM queries use a separate text space. Vectors are normalized and searched with cosine similarity.
 
-| Vector | Model | Dimensions | Indexed content |
-| --- | --- | --- | --- |
-| `transcript` | `sentence-transformers/all-MiniLM-L6-v2` | 384 | Speech transcript only |
-| `audio` | `laion/clap-htsat-unfused` | 512 | Actual audio, for every clip |
+Audio inference uses mono 48 kHz input. Recordings longer than ten seconds are encoded in consecutive windows, pooled with duration weights, then normalized; originals stay intact. Ingestion caches vectors by audio hash, transcript, preprocessing version, and resolved model revisions. Index readiness checks count, manifest fingerprint, preprocessing version, and model revisions. Models load once, query encoding is bounded by an LRU cache, and local index access is serialized.
 
-CLAP’s text encoder supports descriptions matched directly to audio embeddings. MiniLM handles transcript meaning in its separate vector space. Vectors are normalized and searched with cosine similarity. Audio is converted to mono at 48 kHz for CLAP; original playback files are preserved. Longer recordings are rejected rather than silently truncated. Model and dataset revisions are pinned in code and index metadata.
+Combined search retrieves at least 50 candidates per space (or the requested result limit), standardizes cosine scores within each list, and takes each clip's strongest signal. This avoids rewarding speech just because it has two vectors. It is an unsupervised relative ranking baseline, not calibrated confidence. Summed reciprocal rank fusion remains available for evaluation. Dedicated modes preserve single-space cosine ranking.
 
-Combined search retrieves up to 50 candidates per space, standardizes cosine scores **within each candidate list**, then ranks clips by their strongest standardized signal. Taking the maximum avoids favoring speech merely because it has both vectors. This is an unsupervised baseline, not calibrated relevance confidence; a large relative outlier can still be irrelevant. Summed reciprocal rank fusion is retained as an eval baseline to show its coverage bias on this mixed corpus. Single-space search preserves cosine ranking.
+`Filters` is the shared contract for browsing, search, and collection scope. Numeric ranges, null annotations, and source criteria compile to Qdrant conditions before top-N retrieval. Export validates IDs, verifies source hashes, transforms audio explicitly, recomputes output measurements, and includes provenance. No SQL database, queue, hosted inference, or LLM generation is needed for this local subset.
 
-Ingestion caches embeddings by audio hash, transcript, preprocessing version, and resolved model revisions. Rerunning ingestion reuses unchanged embeddings. Models load once per API process; bounded query caches avoid repeated encoding. The local index is accessed under a lock, and readiness checks catch missing/incomplete indexes and model revision mismatches. No queue, SQL database, LLM generation, or external inference service is needed at this size.
-
-## Validation and evals
+## Checks and evaluations
 
 ```bash
-make test                    # backend contracts, lint, production frontend build
+make test
 PLAYWRIGHT_BROWSERS_PATH=.cache/playwright npx playwright install chromium
-PLAYWRIGHT_BROWSERS_PATH=.cache/playwright npx playwright test
-make eval                    # run with the app listening on port 8000
+make test-browser            # run while the app is listening on port 8000
+make eval                    # same running app; saves evals/results.json
 ```
 
-Browser checks exercise real playback, text/sound search, similar clips, bookmarks, filtering, keyboard focus, desktop/mobile layout, and automated accessibility rules. Screenshots go to `test-results/`.
+Backend tests exercise pre-ranking filters, unknown emotion, validation, actual resampling/cropping, grouping, portable ZIP manifests, and retrieval contracts. Browser tests cover metadata filtering, collections across reloads, manifest downloads, playback, audio search, dialog behavior, responsive layouts, and accessibility rules.
 
-The evaluation CLI compares transcript-only, audio-only, combined, and RRF retrieval with fixed speech paraphrases and sound descriptions. It reports Recall@5, nDCG@5, success@1, per-query results, and observed request latency. Audio-example evals exclude the query recording. See `evals/README.md` for judgments, methodology, and measured results.
+The retrieval evaluator uses fixed judgments and real HTTP requests for transcript-only, acoustic, combined, and RRF search. It reports Recall@5, nDCG@5, success@1, per-query results, and observed sequential request latency. `evals/corpus.json` pins the current 112-clip corpus; the original speech/sound judgments are unchanged, with new audio acting as additional distractors. See [evals/README.md](evals/README.md).
 
-## Limits and next steps
+## Limits
 
-- This is a small curated demo corpus, not conversational support data. A pricing question may have no relevant recording.
-- Retrieval always returns nearest neighbors; there is no calibrated “no match” threshold. Cosine values and fused scores are not probabilities.
-- CLAP similarity captures acoustic content and context; similar voice or ambience does not guarantee similar spoken meaning.
-- Query-relative normalization depends on the candidate distribution. The small eval set is diagnostic, not a general benchmark or proof of model generalization.
-- Saved clips live in browser local storage. There are no accounts, user uploads, or microphone recording.
-- Local Qdrant is a single-process demo choice. For concurrent ingestion or deployment, switch to Qdrant server and object storage; keep the retrieval interfaces.
+This is a curated demo, not a production training corpus. Audio emotion classification, microphone/upload ingestion, conversational data, SNR estimation, arbitrary segment selection, word alignment, and calibrated no-match decisions are not implemented. Similar voices or sounds do not imply similar spoken meaning. Named collections stay in the current browser; export them to share or preserve them. Semantic and metadata claims remain distinct.
 
-Future priorities: broader relevance judgments, calibrated abstention, lexical retrieval for exact phrases, overlapping segments for long recordings, and audio uploads with size/duration limits.
+For scale: move to Qdrant server and object storage, add persistent shared collections and background ingestion, and broaden relevance judgments and annotation review. Exact-phrase lexical retrieval and time-aligned long-recording segments are useful next improvements.
